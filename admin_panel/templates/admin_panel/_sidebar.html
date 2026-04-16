@@ -1,0 +1,45 @@
+<!-- templates/admin_panel/_sidebar.html -->
+<aside class="ap-sidebar">
+  <div class="ap-sidebar-header">
+    <div class="ap-logo" style="overflow:hidden;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}<i class="bi bi-shield-check"></i>{% endif %}</div>
+    <div class="ap-admin-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+    <span class="ap-role-pill">Administrator</span>
+  </div>
+  <nav class="ap-nav">
+    <div class="ap-nav-label">Overview</div>
+    <a href="{% url 'admin_panel:home' %}"
+       class="ap-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+
+    <div class="ap-nav-label">People</div>
+    <a href="{% url 'admin_panel:users' %}"
+       class="ap-nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-people"></i> All Users
+    </a>
+    <a href="{% url 'admin_panel:lecturers' %}"
+       class="ap-nav-link {% if request.resolver_match.url_name == 'lecturers' %}active{% endif %}">
+      <i class="bi bi-person-badge"></i> Lecturers
+    </a>
+
+    <div class="ap-nav-label">Content</div>
+    <a href="{% url 'admin_panel:courses' %}"
+       class="ap-nav-link {% if request.resolver_match.url_name == 'courses' %}active{% endif %}">
+      <i class="bi bi-book"></i> Courses
+    </a>
+
+    <div class="ap-nav-label">System</div>
+    <a href="/admin/" class="ap-nav-link" target="_blank">
+      <i class="bi bi-sliders"></i> Django Admin
+    </a>
+    <a href="{% url 'dashboard:home' %}" class="ap-nav-link">
+      <i class="bi bi-arrow-left-circle"></i> Back to Site
+    </a>
+    <a href="{% url 'dashboard:account_settings' %}" class="ap-nav-link">
+      <i class="bi bi-gear"></i> Settings
+    </a>
+  </nav>
+  <div class="ap-sidebar-footer">
+    <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+  </div>
+</aside>

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Upload Notes - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-top:.15rem;margin-bottom:2rem;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;}
+
+  /* Upload form card */
+  .form-card{background:#fff;border-radius:14px;padding:1.75rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .form-card-title{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem;}
+  .form-card-title i{color:#0d6efd;}
+
+  .form-group{margin-bottom:1.25rem;}
+  .form-label{display:block;font-size:.8rem;font-weight:700;color:#1a1a2e;margin-bottom:.45rem;}
+  .form-label .req{color:#dc3545;margin-left:.2rem;}
+  .form-control{width:100%;padding:.6rem .9rem;border:1.5px solid #dee2e6;border-radius:10px;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;color:#1a1a2e;background:#fff;transition:border-color .2s,box-shadow .2s;box-sizing:border-box;}
+  .form-control:focus{outline:none;border-color:#0d6efd;box-shadow:0 0 0 3px rgba(13,110,253,.1);}
+  select.form-control{cursor:pointer;}
+  select.form-control:disabled{background:#f8f9fa;color:#adb5bd;cursor:not-allowed;}
+
+  /* File drop zone */
+  .file-zone{border:2px dashed #dee2e6;border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#fafbfc;}
+  .file-zone:hover,.file-zone.dragover{border-color:#0d6efd;background:#f0f6ff;}
+  .file-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .file-zone i{font-size:2rem;color:#adb5bd;display:block;margin-bottom:.75rem;}
+  .file-zone p{font-size:.85rem;color:#6c757d;margin:0;}
+  .file-zone .file-hint{font-size:.75rem;color:#adb5bd;margin-top:.35rem;}
+  .file-selected{font-size:.82rem;font-weight:600;color:#0d6efd;margin-top:.5rem;display:none;}
+
+  .btn-upload{width:100%;padding:.7rem;background:#0d6efd;color:#fff;border:none;border-radius:10px;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s,transform .15s;margin-top:.5rem;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+  .btn-upload:hover{background:#0b5ed7;transform:translateY(-1px);}
+
+  /* Existing notes */
+  .notes-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .notes-card-title{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
+  .notes-card-title i{color:#0d6efd;}
+
+  .note-row{display:flex;align-items:center;gap:.85rem;padding:.9rem 0;border-bottom:1px solid #f3f4f6;}
+  .note-row:last-child{border-bottom:none;}
+  .note-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+  .ni-pdf{background:#ffe0e0;color:#dc3545;}
+  .ni-doc{background:#e0eeff;color:#0d6efd;}
+  .ni-other{background:#f0f0f0;color:#6c757d;}
+  .note-info{flex:1;min-width:0;}
+  .note-title{font-size:.875rem;font-weight:700;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .note-meta{font-size:.72rem;color:#adb5bd;margin-top:.1rem;}
+  .note-topic-tag{font-size:.68rem;font-weight:600;background:#e7f0ff;color:#0d6efd;border-radius:6px;padding:.1rem .45rem;margin-left:.35rem;}
+  .btn-view-sm{display:inline-flex;align-items:center;gap:.25rem;font-size:.75rem;font-weight:600;color:#0d6efd;text-decoration:none;padding:.3rem .7rem;border:1.5px solid #b6d4fe;border-radius:7px;transition:all .2s;white-space:nowrap;}
+  .btn-view-sm:hover{background:#e7f0ff;}
+
+  .empty-notes{text-align:center;padding:2.5rem 1rem;color:#adb5bd;}
+  .empty-notes i{font-size:2rem;display:block;margin-bottom:.75rem;}
+  .empty-notes p{font-size:.82rem;margin:0;}
+
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}.sidebar{display:none;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item active"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Student List</a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Upload Notes</div>
+    <div class="page-subtitle">Upload lecture materials for your course topics.</div>
+
+    <div class="two-col">
+
+      <!-- Upload form -->
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-cloud-arrow-up"></i> New Upload</div>
+
+        <form method="POST" action="{% url 'dashboard:upload_notes' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Step 1: Course -->
+          <div class="form-group">
+            <label class="form-label" for="id_course">Course <span class="req">*</span></label>
+            <select class="form-control" id="id_course" name="course" required>
+              <option value="">— Select a course —</option>
+              {% for course in courses %}
+              <option value="{{ course.pk }}">{{ course.code }} — {{ course.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Step 2: Topic (filtered by course via JS) -->
+          <div class="form-group">
+            <label class="form-label" for="id_topic">Topic <span class="req">*</span></label>
+            <select class="form-control" id="id_topic" name="topic" required disabled>
+              <option value="">— Select a course first —</option>
+            </select>
+          </div>
+
+          <!-- Step 3: Title -->
+          <div class="form-group">
+            <label class="form-label" for="id_title">Note Title <span class="req">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              id="id_title"
+              name="title"
+              placeholder="e.g. Week 3 Lecture Slides"
+              required
+            >
+          </div>
+
+          <!-- Step 4: Description -->
+          <div class="form-group">
+            <label class="form-label" for="id_description">Description <span style="font-size:.75rem;font-weight:400;color:#adb5bd;">(optional)</span></label>
+            <textarea
+              class="form-control"
+              id="id_description"
+              name="description"
+              rows="2"
+              placeholder="Brief description of the material…"
+            ></textarea>
+          </div>
+
+          <!-- Step 5: File -->
+          <div class="form-group">
+            <label class="form-label">File <span class="req">*</span></label>
+            <div class="file-zone" id="fileZone">
+              <input type="file" name="file" id="id_file" accept=".pdf,.doc,.docx,.ppt,.pptx" required>
+              <i class="bi bi-cloud-arrow-up"></i>
+              <p>Click to browse or drag &amp; drop</p>
+              <div class="file-hint">PDF, DOC, DOCX, PPT, PPTX accepted</div>
+              <div class="file-selected" id="fileSelected"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-upload">
+            <i class="bi bi-cloud-upload"></i> Upload Notes
+          </button>
+        </form>
+      </div>
+
+      <!-- Existing notes -->
+      <div class="notes-card">
+        <div class="notes-card-title"><i class="bi bi-files"></i> Uploaded Notes</div>
+
+        {% for note in existing_notes %}
+        <div class="note-row">
+          <div class="note-icon
+            {% if note.file_type == 'pdf' %}ni-pdf
+            {% elif note.file_type == 'docx' or note.file_type == 'doc' %}ni-doc
+            {% else %}ni-other{% endif %}">
+            <i class="bi bi-file-earmark-
+              {% if note.file_type == 'pdf' %}pdf
+              {% elif note.file_type == 'docx' or note.file_type == 'doc' %}word
+              {% else %}text{% endif %}">
+            </i>
+          </div>
+          <div class="note-info">
+            <div class="note-title">
+              {{ note.title }}
+              <span class="note-topic-tag">{{ note.topic.title }}</span>
+            </div>
+            <div class="note-meta">
+              {{ note.topic.course.code }} · Uploaded {{ note.uploaded_at|date:"j M Y" }}
+            </div>
+          </div>
+          <a href="{{ note.file.url }}" class="btn-view-sm" target="_blank">
+            <i class="bi bi-eye"></i> View
+          </a>
+        </div>
+        {% empty %}
+        <div class="empty-notes">
+          <i class="bi bi-files"></i>
+          <p>No notes uploaded yet.<br>Use the form to upload your first file.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ── Course → Topic dynamic filter ──
+  const courseSelect = document.getElementById('id_course');
+  const topicSelect  = document.getElementById('id_topic');
+
+  // Embed all topics as JSON from Django context
+  const allTopics = {
+    {% for course in courses %}
+    "{{ course.pk }}": [
+      {% for topic in course.topics.all %}
+      {"id": "{{ topic.pk }}", "title": "Topic {{ topic.order_index }}: {{ topic.title }}"}{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ]{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  courseSelect.addEventListener('change', function () {
+    const courseId = this.value;
+    topicSelect.innerHTML = '';
+    topicSelect.disabled = true;
+
+    if (!courseId) {
+      topicSelect.innerHTML = '<option value="">— Select a course first —</option>';
+      return;
+    }
+
+    const topics = allTopics[courseId] || [];
+    if (topics.length === 0) {
+      topicSelect.innerHTML = '<option value="">No topics in this course yet</option>';
+      return;
+    }
+
+    topicSelect.innerHTML = '<option value="">— Select a topic —</option>';
+    topics.forEach(function (t) {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.title;
+      topicSelect.appendChild(opt);
+    });
+    topicSelect.disabled = false;
+  });
+
+  // ── File name display ──
+  document.getElementById('id_file').addEventListener('change', function () {
+    const label = document.getElementById('fileSelected');
+    if (this.files.length > 0) {
+      label.textContent = '✓ ' + this.files[0].name;
+      label.style.display = 'block';
+      document.querySelector('#fileZone p').style.display = 'none';
+    }
+  });
+
+  // ── Drag & drop styling ──
+  const zone = document.getElementById('fileZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); });
+</script>
+{% endblock %}

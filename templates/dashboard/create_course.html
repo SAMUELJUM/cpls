@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Create Course - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;padding:2rem;max-width:860px;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+  .form-card{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;}
+  .form-card-title{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1.5px solid #e9ecef;display:flex;align-items:center;gap:.5rem;}
+  .form-card-title i{color:#0d6efd;}
+  .form-label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#495057;margin-bottom:.4rem;}
+  .form-control,.form-select{border:1.5px solid #dee2e6;border-radius:10px;padding:.7rem 1rem;font-size:.93rem;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s,box-shadow .2s;}
+  .form-control:focus,.form-select:focus{border-color:#0d6efd;box-shadow:0 0 0 3px rgba(13,110,253,.12);}
+  .topic-row{background:#f8faff;border:1.5px solid #e7f0ff;border-radius:10px;padding:1rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem;}
+  .topic-handle{color:#adb5bd;cursor:grab;font-size:1.1rem;}
+  .topic-num{width:28px;height:28px;background:#0d6efd;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+  .topic-input{flex:1;border:1.5px solid #dee2e6;border-radius:8px;padding:.5rem .85rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;}
+  .topic-input:focus{outline:none;border-color:#0d6efd;}
+  .btn-remove-topic{background:none;border:none;color:#adb5bd;cursor:pointer;font-size:1rem;padding:.2rem;}
+  .btn-remove-topic:hover{color:#dc3545;}
+  .btn-add-topic{display:flex;align-items:center;gap:.5rem;color:#0d6efd;background:none;border:1.5px dashed #b6d4fe;border-radius:10px;padding:.6rem 1rem;font-size:.82rem;font-weight:600;cursor:pointer;width:100%;justify-content:center;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-add-topic:hover{background:#e7f0ff;}
+  .btn-submit{background:#0d6efd;color:#fff;border:none;border-radius:10px;padding:.8rem 2rem;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s,transform .15s;box-shadow:0 4px 14px rgba(13,110,253,.25);}
+  .btn-submit:hover{background:#0b5ed7;transform:translateY(-1px);}
+  .btn-cancel{background:#fff;color:#495057;border:1.5px solid #dee2e6;border-radius:10px;padding:.8rem 1.5rem;font-size:.95rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:all .2s;}
+  .btn-cancel:hover{border-color:#0d6efd;color:#0d6efd;}
+  .alert-error{background:#fff5f5;border:1.5px solid #fca5a5;border-radius:10px;padding:.85rem 1.1rem;margin-bottom:1.25rem;color:#dc2626;font-size:.875rem;display:flex;align-items:flex-start;gap:.6rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item active"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Student List</a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer"><a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">{% if course %}Edit Course{% else %}Create New Course{% endif %}</div>
+    <div class="page-subtitle">Set up your course details and add topics in sequence.</div>
+
+    {% if messages %}
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          <div class="alert-error"><i class="bi bi-exclamation-circle-fill"></i> {{ message }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-info-circle"></i> Course Details</div>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Course Title *</label>
+            <input type="text" name="name" class="form-control"
+              placeholder="e.g. Data Structures &amp; Algorithms"
+              value="{% if form_data %}{{ form_data.name }}{% elif course %}{{ course.title }}{% endif %}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Course Code *</label>
+            <input type="text" name="code" class="form-control"
+              placeholder="e.g. CS301"
+              value="{% if form_data %}{{ form_data.code }}{% elif course %}{{ course.code }}{% endif %}" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3"
+              placeholder="Brief description of the course...">{% if form_data %}{{ form_data.description }}{% elif course %}{{ course.description }}{% endif %}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title">
+          <i class="bi bi-list-ol"></i> Course Topics
+          <span style="font-size:.75rem;color:#6c757d;font-weight:400;margin-left:.5rem;">Add topics in order of delivery</span>
+        </div>
+        <div id="topics-container">
+          {% if course %}
+            {% for topic in course.topics.all %}
+            <div class="topic-row">
+              <span class="topic-handle"><i class="bi bi-grip-vertical"></i></span>
+              <div class="topic-num">{{ forloop.counter }}</div>
+              <input type="text" name="topics[]" class="topic-input"
+                placeholder="Topic title..." value="{{ topic.title }}">
+              <button type="button" class="btn-remove-topic" onclick="removeTopic(this)">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="topic-row">
+              <span class="topic-handle"><i class="bi bi-grip-vertical"></i></span>
+              <div class="topic-num">1</div>
+              <input type="text" name="topics[]" class="topic-input"
+                placeholder="Topic title e.g. Introduction to Arrays">
+              <button type="button" class="btn-remove-topic" onclick="removeTopic(this)">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="topic-row">
+              <span class="topic-handle"><i class="bi bi-grip-vertical"></i></span>
+              <div class="topic-num">2</div>
+              <input type="text" name="topics[]" class="topic-input"
+                placeholder="Topic title e.g. Linked Lists">
+              <button type="button" class="btn-remove-topic" onclick="removeTopic(this)">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          {% endif %}
+        </div>
+        <button type="button" class="btn-add-topic" onclick="addTopic()">
+          <i class="bi bi-plus-circle"></i> Add Topic
+        </button>
+      </div>
+
+      <div class="d-flex gap-3 align-items-center">
+        <button type="submit" class="btn-submit">
+          <i class="bi bi-check-lg me-2"></i>
+          {% if course %}Save Changes{% else %}Create Course{% endif %}
+        </button>
+        <a href="{% url 'dashboard:lecturer_home' %}" class="btn-cancel">Cancel</a>
+      </div>
+    </form>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let topicCount = document.querySelectorAll('.topic-row').length;
+
+  function addTopic() {
+    topicCount++;
+    const container = document.getElementById('topics-container');
+    const div = document.createElement('div');
+    div.className = 'topic-row';
+    div.innerHTML = `
+      <span class="topic-handle"><i class="bi bi-grip-vertical"></i></span>
+      <div class="topic-num">${topicCount}</div>
+      <input type="text" name="topics[]" class="topic-input" placeholder="Topic title...">
+      <button type="button" class="btn-remove-topic" onclick="removeTopic(this)">
+        <i class="bi bi-x-lg"></i>
+      </button>`;
+    container.appendChild(div);
+    renumberTopics();
+  }
+
+  function removeTopic(btn) {
+    const rows = document.querySelectorAll('.topic-row');
+    if (rows.length > 1) {
+      btn.closest('.topic-row').remove();
+      renumberTopics();
+    }
+  }
+
+  function renumberTopics() {
+    document.querySelectorAll('.topic-num').forEach((el, i) => el.textContent = i + 1);
+    topicCount = document.querySelectorAll('.topic-row').length;
+  }
+</script>
+{% endblock %}

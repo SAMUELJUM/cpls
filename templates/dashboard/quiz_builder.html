@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}Quiz Builder - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;padding:2rem;max-width:900px;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+  .form-card{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;}
+  .form-card-title{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1.5px solid #e9ecef;display:flex;align-items:center;gap:.5rem;}
+  .form-card-title i{color:#0d6efd;}
+  .form-label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#495057;margin-bottom:.4rem;display:block;}
+  .form-control,.form-select{border:1.5px solid #dee2e6;border-radius:10px;padding:.7rem 1rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s,box-shadow .2s;width:100%;box-sizing:border-box;background:#fff;color:#1a1a2e;}
+  .form-control:focus,.form-select:focus{outline:none;border-color:#0d6efd;box-shadow:0 0 0 3px rgba(13,110,253,.12);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .q-type-tabs{display:flex;gap:.5rem;}
+  .q-tab{padding:.45rem 1rem;border-radius:8px;border:1.5px solid #dee2e6;font-size:.82rem;font-weight:600;color:#495057;background:#fff;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .q-tab.active{background:#0d6efd;color:#fff;border-color:#0d6efd;}
+  .question-block{border-radius:12px;padding:1.5rem;margin-bottom:1rem;position:relative;}
+  .question-block.existing{background:#f8faff;border:1.5px solid #e7f0ff;}
+  .question-block.existing.marked-delete{background:#fff5f5;border-color:#fca5a5;opacity:.55;}
+  .question-block.new-q{background:#f0fff4;border:1.5px dashed #bbf7d0;}
+  .question-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .question-num{font-size:.8rem;font-weight:700;color:#0d6efd;text-transform:uppercase;letter-spacing:.06em;}
+  .question-block.new-q .question-num{color:#059669;}
+  .q-badges{display:flex;align-items:center;gap:.5rem;}
+  .badge-existing{font-size:.62rem;font-weight:700;background:#e7f0ff;color:#0d6efd;border-radius:4px;padding:.1rem .45rem;}
+  .badge-new{font-size:.62rem;font-weight:700;background:#d1fae5;color:#059669;border-radius:4px;padding:.1rem .45rem;}
+  .badge-deleted{font-size:.62rem;font-weight:700;background:#fca5a5;color:#dc2626;border-radius:4px;padding:.1rem .45rem;}
+  .btn-remove-q{background:none;border:none;color:#adb5bd;cursor:pointer;font-size:.95rem;padding:.25rem;transition:color .2s;}
+  .btn-remove-q:hover{color:#dc3545;}
+  .btn-undo-q{background:none;border:none;color:#0d6efd;cursor:pointer;font-size:.78rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;padding:.25rem .5rem;border-radius:6px;}
+  .option-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem;}
+  .option-letter{width:28px;height:28px;border-radius:50%;background:#e7f0ff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0d6efd;flex-shrink:0;}
+  .option-input{flex:1;border:1.5px solid #dee2e6;border-radius:8px;padding:.45rem .85rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s;}
+  .option-input:focus{outline:none;border-color:#0d6efd;}
+  .correct-radio{accent-color:#198754;width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+  .correct-hint{font-size:.7rem;color:#198754;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.3rem;}
+  .mb-3{margin-bottom:1rem;}
+  .btn-add-q{display:flex;align-items:center;gap:.5rem;color:#0d6efd;background:none;border:1.5px dashed #b6d4fe;border-radius:10px;padding:.65rem 1rem;font-size:.82rem;font-weight:600;cursor:pointer;width:100%;justify-content:center;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:1.5rem;}
+  .btn-add-q:hover{background:#e7f0ff;}
+  .btn-submit{background:#0d6efd;color:#fff;border:none;border-radius:10px;padding:.8rem 2rem;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(13,110,253,.25);transition:background .2s;}
+  .btn-submit:hover{background:#0b5ed7;}
+  .btn-cancel{background:#fff;color:#495057;border:1.5px solid #dee2e6;border-radius:10px;padding:.8rem 1.5rem;font-size:.95rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:all .2s;}
+  .btn-cancel:hover{border-color:#0d6efd;color:#0d6efd;}
+  .btn-delete-quiz{background:#fff;color:#dc3545;border:1.5px solid #fca5a5;border-radius:10px;padding:.8rem 1.5rem;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;margin-left:auto;}
+  .btn-delete-quiz:hover{background:#dc3545;color:#fff;}
+  .quiz-exists-banner{background:#fff8e1;border:1.5px solid #ffc107;border-radius:10px;padding:.85rem 1.1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;font-size:.875rem;color:#856404;}
+  .quiz-exists-banner i{font-size:1rem;flex-shrink:0;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:#fff;border-radius:16px;padding:2rem;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+  .modal-box h5{font-size:1.05rem;font-weight:800;color:#1a1a2e;margin-bottom:.5rem;}
+  .modal-box p{font-size:.875rem;color:#6c757d;margin-bottom:1.5rem;}
+  .modal-actions{display:flex;gap:.75rem;justify-content:flex-end;}
+  .btn-modal-cancel{background:#f8f9fa;color:#495057;border:1.5px solid #dee2e6;border-radius:8px;padding:.6rem 1.25rem;font-size:.875rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-modal-confirm{background:#dc3545;color:#fff;border:none;border-radius:8px;padding:.6rem 1.25rem;font-size:.875rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  @media(max-width:768px){.sidebar{display:none;}.form-row,.form-row-3{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item active"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Student List</a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer"><a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Quiz Builder</div>
+    <div class="page-subtitle">Create or edit MCQ / short-answer quizzes. Select a topic to load its existing quiz.</div>
+
+    {% if messages %}
+    {% for msg in messages %}
+    <div style="background:{% if 'success' in msg.tags %}#f0fff4;border-color:#bbf7d0;color:#065f46{% else %}#fff5f5;border-color:#fca5a5;color:#dc2626{% endif %};border:1.5px solid;border-radius:10px;padding:.85rem 1.1rem;margin-bottom:1.25rem;font-size:.875rem;display:flex;align-items:center;gap:.6rem;">
+      <i class="bi bi-{% if 'success' in msg.tags %}check-circle{% else %}exclamation-circle{% endif %}"></i> {{ msg }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'dashboard:quiz_builder' %}" id="quizForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" id="formAction" value="save">
+      <div id="deleteFlags"></div>
+
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-sliders"></i> Quiz Settings</div>
+        <div class="form-row">
+          <div>
+            <label class="form-label">Course <span style="color:#dc3545;">*</span></label>
+            <select name="course" class="form-select" id="courseSelect" required>
+              <option value="">— Select course —</option>
+              {% for course in courses %}
+              <option value="{{ course.pk }}">{{ course.code }} — {{ course.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Topic <span style="color:#dc3545;">*</span></label>
+            <select name="topic" id="topicSelect" class="form-select" required disabled>
+              <option value="">— Select course first —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quiz-exists-banner" id="quizExistsBanner" style="display:none;">
+          <i class="bi bi-pencil-square"></i>
+          <span>Existing quiz loaded: <strong id="existingQuizTitle"></strong>. Edit below and save to update.</span>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="form-label">Quiz Title <span style="color:#dc3545;">*</span></label>
+            <input type="text" name="title" id="quizTitle" class="form-control" placeholder="e.g. Week 3 Quiz" required>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div>
+            <label class="form-label">Pass Mark (%)</label>
+            <input type="number" name="pass_mark" id="passMark" class="form-control" value="60" min="1" max="100">
+          </div>
+          <div>
+            <label class="form-label">Time Limit (mins)</label>
+            <input type="number" name="time_limit" id="timeLimit" class="form-control" value="20" min="1" max="180">
+          </div>
+          <div>
+            <label class="form-label">Question Type</label>
+            <input type="hidden" name="question_type" id="qTypeInput" value="MCQ">
+            <div class="q-type-tabs">
+              <button type="button" class="q-tab active" id="tabMCQ" onclick="setQType('MCQ',this)">MCQ</button>
+              <button type="button" class="q-tab" id="tabSA" onclick="setQType('SHORT_ANSWER',this)">Short Answer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-question-circle"></i> Questions
+          <span id="qCount" style="font-size:.75rem;font-weight:400;color:#6c757d;margin-left:.4rem;"></span>
+        </div>
+        <div id="questions-container"></div>
+        <button type="button" class="btn-add-q" onclick="addNewQuestion()">
+          <i class="bi bi-plus-circle"></i> Add New Question
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <button type="submit" class="btn-submit"><i class="bi bi-check-lg"></i> Save Quiz</button>
+        <a href="{% url 'dashboard:lecturer_courses' %}" class="btn-cancel">Cancel</a>
+        <button type="button" class="btn-delete-quiz" id="deleteQuizBtn" style="display:none;"
+                onclick="document.getElementById('deleteModal').classList.add('show')">
+          <i class="bi bi-trash"></i> Delete Quiz
+        </button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <h5><i class="bi bi-exclamation-triangle" style="color:#dc3545;"></i> Delete Quiz?</h5>
+    <p>This will permanently delete the quiz and all its questions. Student attempt history will also be removed. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="document.getElementById('deleteModal').classList.remove('show')">Cancel</button>
+      <button class="btn-modal-confirm" onclick="confirmDeleteQuiz()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const topicQuizData = {{ topic_quiz_data|safe }};
+
+const allTopics = {
+  {% for course in courses %}"{{ course.pk }}":[{% for topic in course.topics.all %}{"id":"{{ topic.pk }}","title":"Topic {{ topic.order_index }}: {{ topic.title }}"}{% if not forloop.last %},{% endif %}{% endfor %}]{% if not forloop.last %},{% endif %}{% endfor %}
+};
+
+document.getElementById('courseSelect').addEventListener('change', function(){
+  const sel = document.getElementById('topicSelect');
+  sel.innerHTML = '<option value="">— Select topic —</option>';
+  const topics = allTopics[this.value] || [];
+  topics.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = t.title;
+    sel.appendChild(o);
+  });
+  sel.disabled = topics.length === 0;
+  clearForm();
+});
+
+document.getElementById('topicSelect').addEventListener('change', function(){
+  clearForm();
+  if (this.value && topicQuizData[this.value]) {
+    loadExistingQuiz(topicQuizData[this.value]);
+  } else {
+    addNewQuestion();
+  }
+});
+
+function loadExistingQuiz(data) {
+  document.getElementById('quizTitle').value  = data.title;
+  document.getElementById('passMark').value   = data.pass_threshold;
+  document.getElementById('timeLimit').value  = data.time_limit;
+  document.getElementById('qTypeInput').value = data.question_type;
+  const isMCQ = data.question_type === 'MCQ';
+  document.getElementById('tabMCQ').classList.toggle('active', isMCQ);
+  document.getElementById('tabSA').classList.toggle('active', !isMCQ);
+  currentType = data.question_type;
+  document.getElementById('quizExistsBanner').style.display = 'flex';
+  document.getElementById('existingQuizTitle').textContent = data.title;
+  document.getElementById('deleteQuizBtn').style.display = 'inline-flex';
+  data.questions.forEach((q, i) => renderExistingQuestion(q, i + 1));
+  updateQCount();
+}
+
+function clearForm() {
+  document.getElementById('quizTitle').value  = '';
+  document.getElementById('passMark').value   = '60';
+  document.getElementById('timeLimit').value  = '20';
+  document.getElementById('qTypeInput').value = 'MCQ';
+  document.getElementById('tabMCQ').classList.add('active');
+  document.getElementById('tabSA').classList.remove('active');
+  currentType = 'MCQ';
+  document.getElementById('questions-container').innerHTML = '';
+  document.getElementById('deleteFlags').innerHTML = '';
+  document.getElementById('quizExistsBanner').style.display = 'none';
+  document.getElementById('deleteQuizBtn').style.display = 'none';
+  newQCount = 0;
+  updateQCount();
+}
+
+function renderExistingQuestion(q, num) {
+  const isMCQ = q.type === 'MCQ';
+  let optHtml = '';
+  if (isMCQ) {
+    optHtml = `<div class="mb-3"><div class="correct-hint"><i class="bi bi-check-circle-fill"></i> Select the correct answer</div>
+      ${['A','B','C','D'].map(l => `<div class="option-row">
+        <div class="option-letter">${l}</div>
+        <input type="text" name="existing[${q.id}][opt_${l.toLowerCase()}]" class="option-input" value="${esc(q['opt_'+l.toLowerCase()])}" placeholder="Option ${l}">
+        <input type="radio" name="existing[${q.id}][correct]" value="${l}" class="correct-radio" ${q.correct===l?'checked':''}>
+      </div>`).join('')}</div>`;
+  } else {
+    optHtml = `<div class="mb-3"><label class="form-label">Model Answer</label>
+      <input type="text" name="existing[${q.id}][model_answer]" class="form-control" value="${esc(q.correct)}" placeholder="Expected answer…"></div>`;
+  }
+  const div = document.createElement('div');
+  div.className = 'question-block existing';
+  div.id = 'existingQ_' + q.id;
+  div.innerHTML = `
+    <div class="question-header">
+      <span class="question-num">Question ${num}</span>
+      <div class="q-badges">
+        <span class="badge-existing">Saved</span>
+        <span class="badge-deleted" id="delBadge_${q.id}" style="display:none;">Marked for deletion</span>
+        <button type="button" class="btn-undo-q" id="undoBtn_${q.id}" style="display:none;" onclick="undoDelete(${q.id})">Undo</button>
+        <button type="button" class="btn-remove-q" id="delBtn_${q.id}" onclick="markDelete(${q.id})" title="Delete"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Question Text <span style="color:#dc3545;">*</span></label>
+      <textarea name="existing[${q.id}][text]" class="form-control" rows="2">${esc(q.text)}</textarea>
+    </div>${optHtml}`;
+  document.getElementById('questions-container').appendChild(div);
+}
+
+function markDelete(id) {
+  const inp = document.createElement('input');
+  inp.type='hidden'; inp.name='delete_question_ids[]'; inp.value=id; inp.id='delFlag_'+id;
+  document.getElementById('deleteFlags').appendChild(inp);
+  document.getElementById('existingQ_'+id).classList.add('marked-delete');
+  document.getElementById('existingQ_'+id).querySelectorAll('input,textarea').forEach(e=>e.disabled=true);
+  document.getElementById('delBtn_'+id).style.display='none';
+  document.getElementById('undoBtn_'+id).style.display='inline';
+  document.getElementById('delBadge_'+id).style.display='inline';
+}
+
+function undoDelete(id) {
+  const f = document.getElementById('delFlag_'+id);
+  if(f) f.remove();
+  document.getElementById('existingQ_'+id).classList.remove('marked-delete');
+  document.getElementById('existingQ_'+id).querySelectorAll('input,textarea').forEach(e=>e.disabled=false);
+  document.getElementById('delBtn_'+id).style.display='inline';
+  document.getElementById('undoBtn_'+id).style.display='none';
+  document.getElementById('delBadge_'+id).style.display='none';
+}
+
+let currentType = 'MCQ';
+let newQCount = 0;
+
+function setQType(type, btn) {
+  currentType = type;
+  document.getElementById('qTypeInput').value = type;
+  document.querySelectorAll('.q-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function addNewQuestion() {
+  newQCount++;
+  const idx = newQCount;
+  const existing = document.querySelectorAll('.question-block.existing:not(.marked-delete)').length;
+  const num = existing + newQCount;
+  const isMCQ = currentType === 'MCQ';
+  let optHtml = '';
+  if (isMCQ) {
+    optHtml = `<div class="mb-3"><div class="correct-hint"><i class="bi bi-check-circle-fill"></i> Select the correct answer</div>
+      ${['A','B','C','D'].map(l=>`<div class="option-row">
+        <div class="option-letter">${l}</div>
+        <input type="text" name="questions[${idx}][opt_${l.toLowerCase()}]" class="option-input" placeholder="Option ${l}" ${l==='A'?'required':''}>
+        <input type="radio" name="questions[${idx}][correct]" value="${l}" class="correct-radio">
+      </div>`).join('')}</div>`;
+  } else {
+    optHtml = `<div class="mb-3"><label class="form-label">Model Answer <span style="color:#dc3545;">*</span></label>
+      <input type="text" name="questions[${idx}][model_answer]" class="form-control" placeholder="Expected answer…" required></div>`;
+  }
+  const div = document.createElement('div');
+  div.className = 'question-block new-q';
+  div.id = 'newQ_' + idx;
+  div.innerHTML = `
+    <div class="question-header">
+      <span class="question-num">Question ${num}</span>
+      <div class="q-badges">
+        <span class="badge-new">New</span>
+        <button type="button" class="btn-remove-q" onclick="removeNew(${idx})" title="Remove"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Question Text <span style="color:#dc3545;">*</span></label>
+      <textarea name="questions[${idx}][text]" class="form-control" rows="2" placeholder="Enter your question here…" required></textarea>
+    </div>${optHtml}`;
+  document.getElementById('questions-container').appendChild(div);
+  updateQCount();
+}
+
+function removeNew(idx) {
+  const el = document.getElementById('newQ_'+idx);
+  if(el){el.remove(); updateQCount();}
+}
+
+function updateQCount() {
+  const n = document.querySelectorAll('.question-block').length;
+  document.getElementById('qCount').textContent = n ? `(${n} question${n!==1?'s':''})` : '';
+}
+
+function confirmDeleteQuiz() {
+  document.getElementById('formAction').value = 'delete_quiz';
+  document.getElementById('quizForm').submit();
+}
+
+function esc(s) {
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e){
+  if(e.target===this) this.classList.remove('show');
+});
+</script>
+{% endblock %}

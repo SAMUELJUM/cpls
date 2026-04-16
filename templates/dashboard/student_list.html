@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Student List - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .nav-badge{margin-left:auto;background:rgba(255,255,255,.2);border-radius:50px;padding:.1rem .5rem;font-size:.68rem;font-weight:700;color:#fff;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-top:.15rem;margin-bottom:2rem;}
+
+  /* Summary bar */
+  .summary-bar{display:flex;gap:1.25rem;margin-bottom:2rem;}
+  .summary-pill{background:#fff;border-radius:12px;padding:1rem 1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;align-items:center;gap:.75rem;}
+  .summary-pill-num{font-size:1.5rem;font-weight:800;color:#0d6efd;line-height:1;}
+  .summary-pill-lbl{font-size:.72rem;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;}
+
+  /* Student cards */
+  .student-grid{display:flex;flex-direction:column;gap:.75rem;}
+  .student-card{background:#fff;border-radius:14px;padding:1.25rem 1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;align-items:flex-start;gap:1.25rem;transition:box-shadow .2s,transform .2s;border:1.5px solid transparent;}
+  .student-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,110,253,.1);border-color:#b6d4fe;}
+  .s-avatar{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#fff;flex-shrink:0;}
+  .s-info{flex:1;}
+  .s-name{font-size:.95rem;font-weight:700;color:#1a1a2e;}
+  .s-email{font-size:.78rem;color:#6c757d;margin-top:.1rem;}
+  .s-courses{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;}
+  .s-course-pill{display:flex;align-items:center;gap:.5rem;background:#f0f4f8;border-radius:10px;padding:.45rem .85rem;font-size:.75rem;}
+  .s-course-code{font-weight:700;color:#0d6efd;}
+  .s-course-name{color:#495057;}
+  .ret-chip{font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:50px;margin-left:.25rem;}
+  .rc-good{background:#d1f0e0;color:#0a5c35;}
+  .rc-warn{background:#fff3cd;color:#856404;}
+  .rc-crit{background:#f8d7da;color:#842029;}
+  .s-meta{display:flex;align-items:center;gap:1.25rem;flex-shrink:0;}
+  .s-meta-item{text-align:center;}
+  .s-meta-num{font-size:1.1rem;font-weight:800;color:#1a1a2e;line-height:1;}
+  .s-meta-lbl{font-size:.65rem;color:#6c757d;text-transform:uppercase;letter-spacing:.05em;margin-top:.1rem;}
+  .s-last-active{font-size:.72rem;color:#adb5bd;margin-top:.5rem;}
+  .btn-view-student{display:inline-flex;align-items:center;gap:.35rem;background:#0d6efd;color:#fff;border:none;border-radius:8px;padding:.45rem 1rem;font-size:.78rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:background .2s;white-space:nowrap;align-self:center;}
+  .btn-view-student:hover{background:#0b5ed7;color:#fff;}
+
+  .empty-state{background:#fff;border-radius:14px;padding:3.5rem;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .empty-state i{font-size:2.5rem;color:#dee2e6;display:block;margin-bottom:1rem;}
+  .empty-state h6{font-size:.95rem;font-weight:700;color:#6c757d;margin-bottom:.4rem;}
+  .empty-state p{font-size:.82rem;color:#adb5bd;margin:0;}
+
+  @media(max-width:768px){.sidebar{display:none;}.s-meta{display:none;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item active">
+        <i class="bi bi-people"></i> Student List
+        {% if total_students %}<span class="nav-badge">{{ total_students }}</span>{% endif %}
+      </a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Student List</div>
+    <div class="page-subtitle">All students enrolled in your courses.</div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div class="summary-pill">
+        <div>
+          <div class="summary-pill-num">{{ total_students }}</div>
+          <div class="summary-pill-lbl">Total Students</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div class="student-grid">
+      {% for item in student_data %}
+      <div class="student-card">
+
+        <!-- Avatar -->
+        <div class="s-avatar">
+          {{ item.student.first_name|first|upper }}{{ item.student.last_name|first|upper }}
+        </div>
+
+        <!-- Info -->
+        <div class="s-info">
+          <div class="s-name">{{ item.student.get_full_name }}</div>
+          <div class="s-email">{{ item.student.email }}</div>
+
+          <!-- Enrolled courses with retention -->
+          <div class="s-courses">
+            {% for c in item.courses_info %}
+            <div class="s-course-pill">
+              <span class="s-course-code">{{ c.course.code }}</span>
+              <span class="s-course-name">{{ c.course.title }}</span>
+              {% if c.avg_retention > 0 %}
+              <span class="ret-chip {% if c.avg_retention >= 75 %}rc-good{% elif c.avg_retention >= 50 %}rc-warn{% else %}rc-crit{% endif %}">
+                {{ c.avg_retention }}%
+              </span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Last active -->
+          <div class="s-last-active">
+            {% if item.last_active %}
+              Last active {{ item.last_active|timesince }} ago
+            {% else %}
+              No quiz attempts yet
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Meta -->
+        <div class="s-meta">
+          <div class="s-meta-item">
+            <div class="s-meta-num">{{ item.enrolled_courses }}</div>
+            <div class="s-meta-lbl">Course{{ item.enrolled_courses|pluralize }}</div>
+          </div>
+        </div>
+
+        <!-- Action -->
+        <a href="{% url 'dashboard:student_detail' item.student.pk %}" class="btn-view-student">
+          <i class="bi bi-eye"></i> View
+        </a>
+
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <h6>No students enrolled yet</h6>
+        <p>Students will appear here once they enrol in one of your courses.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+  </main>
+</div>
+{% endblock %}

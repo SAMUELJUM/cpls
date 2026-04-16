@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - Study - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .cpls-sidebar{width:255px;flex-shrink:0;background:#1a1a2e;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .cpls-sidebar-header{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,.07);}
+  .cpls-avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#fff;margin-bottom:.65rem;}
+  .cpls-sidebar-name{font-size:.9rem;font-weight:700;color:#fff;}
+  .cpls-role-badge{display:inline-block;margin-top:.25rem;background:rgba(13,110,253,.25);border-radius:50px;padding:.12rem .6rem;font-size:.65rem;font-weight:600;color:#6ea8fe;text-transform:uppercase;letter-spacing:.06em;}
+  .cpls-sidebar-nav{padding:.75rem 0;flex:1;}
+  .cpls-nav-section{padding:.3rem 1.5rem;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.25);}
+  .cpls-nav-link{display:flex;align-items:center;gap:.65rem;padding:.55rem 1.5rem;font-size:.84rem;font-weight:500;color:rgba(255,255,255,.6);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .cpls-nav-link:hover,.cpls-nav-link.active{background:rgba(255,255,255,.06) !important;color:#fff !important;border-left-color:#0d6efd;}
+  .cpls-nav-link i{font-size:.9rem;width:18px;text-align:center;}
+  .cpls-sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+  .cpls-sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:rgba(255,255,255,.4);text-decoration:none;}
+  .cpls-sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;display:flex;gap:0;overflow:hidden;}
+  .topic-panel{width:280px;flex-shrink:0;background:#fff;border-right:1px solid #e9ecef;overflow-y:auto;padding:1.5rem 0;}
+  .topic-panel-header{padding:0 1.5rem 1rem;border-bottom:1px solid #e9ecef;margin-bottom:.5rem;}
+  .course-title-sm{font-size:.95rem;font-weight:800;color:#1a1a2e;line-height:1.3;}
+  .course-code-sm{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#0d6efd;margin-bottom:.25rem;}
+  .course-progress-wrap{margin-top:.75rem;}
+  .cp-label{display:flex;justify-content:space-between;font-size:.72rem;color:#6c757d;margin-bottom:.3rem;}
+  .cp-bar{height:5px;background:#e9ecef;border-radius:50px;overflow:hidden;}
+  .cp-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,#0d6efd,#6ea8fe);}
+  .topic-nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.5rem;cursor:pointer;transition:background .15s;border-left:3px solid transparent;text-decoration:none;}
+  .topic-nav-item:hover{background:#f8faff;}
+  .topic-nav-item.active{background:#f0f6ff;border-left-color:#0d6efd;}
+  .topic-nav-item.locked{opacity:.55;cursor:not-allowed;pointer-events:none;}
+  .t-nav-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;flex-shrink:0;}
+  .tn-done{background:#d1f0e0;color:#198754;}
+  .tn-active{background:#e7f0ff;color:#0d6efd;}
+  .tn-locked{background:#f0f0f0;color:#adb5bd;}
+  .t-nav-info{flex:1;}
+  .t-nav-num{font-size:.65rem;color:#6c757d;}
+  .t-nav-name{font-size:.8rem;font-weight:600;color:#1a1a2e;line-height:1.3;}
+  .topic-nav-item.active .t-nav-name{color:#0d6efd;}
+  .topic-nav-item.locked .t-nav-name{color:#adb5bd;}
+  .t-nav-score{font-size:.7rem;font-weight:700;color:#198754;}
+  .study-content{flex:1;overflow-y:auto;padding:2rem;}
+  .content-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;}
+  .content-title{font-size:1.4rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .content-meta{font-size:.8rem;color:#6c757d;margin-top:.3rem;display:flex;gap:1rem;flex-wrap:wrap;}
+  .content-meta span{display:flex;align-items:center;gap:.3rem;}
+  .tab-nav{display:flex;gap:.25rem;background:#f0f4f8;border-radius:10px;padding:.3rem;margin-bottom:1.5rem;width:fit-content;}
+  .tab-btn{padding:.45rem 1rem;border-radius:8px;border:none;background:transparent;font-size:.82rem;font-weight:600;color:#6c757d;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+  .tab-btn.active{background:#fff;color:#1a1a2e;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .notes-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1rem;}
+  .note-file-row{display:flex;align-items:center;gap:1rem;padding:1rem;background:#f8faff;border:1.5px solid #e7f0ff;border-radius:12px;margin-bottom:.75rem;transition:border-color .2s;}
+  .note-file-row:hover{border-color:#0d6efd;}
+  .note-file-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+  .nf-pdf{background:#ffe0e0;color:#dc3545;}
+  .nf-docx{background:#e0eeff;color:#0d6efd;}
+  .nf-other{background:#f0f0f0;color:#6c757d;}
+  .note-file-info{flex:1;}
+  .note-file-name{font-size:.9rem;font-weight:600;color:#1a1a2e;}
+  .note-file-meta{font-size:.72rem;color:#6c757d;margin-top:.1rem;}
+  .btn-view-note{display:inline-flex;align-items:center;gap:.35rem;background:#0d6efd;color:#fff;border:none;border-radius:8px;padding:.4rem 1rem;font-size:.78rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:background .2s;}
+  .btn-view-note:hover{background:#0b5ed7;color:#fff;}
+  .empty-notes{text-align:center;padding:2.5rem 1rem;color:#adb5bd;}
+  .empty-notes i{font-size:2rem;display:block;margin-bottom:.75rem;}
+  .empty-notes p{font-size:.85rem;margin:0;}
+  .quiz-ready-card{background:linear-gradient(135deg,#0d6efd,#084298);border-radius:14px;padding:2rem;text-align:center;color:#fff;margin-bottom:1rem;}
+  .quiz-ready-card h5{font-size:1.2rem;font-weight:800;margin-bottom:.5rem;}
+  .quiz-ready-card p{font-size:.875rem;opacity:.85;margin-bottom:1.5rem;}
+  .quiz-info-pills{display:flex;justify-content:center;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .quiz-pill{background:rgba(255,255,255,.15);border-radius:8px;padding:.4rem .85rem;font-size:.75rem;font-weight:600;}
+  .btn-start-quiz{background:#fff;color:#0d6efd;border:none;border-radius:10px;padding:.7rem 2rem;font-size:.95rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 16px rgba(0,0,0,.15);text-decoration:none;display:inline-block;}
+  .btn-start-quiz:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2);color:#0d6efd;}
+  .quiz-locked-card{background:#f8f9fa;border:2px dashed #dee2e6;border-radius:14px;padding:2rem;text-align:center;margin-bottom:1rem;}
+  .quiz-locked-card i{font-size:2rem;color:#adb5bd;display:block;margin-bottom:.75rem;}
+  .quiz-locked-card h5{font-size:1rem;font-weight:700;color:#6c757d;margin-bottom:.35rem;}
+  .quiz-locked-card p{font-size:.82rem;color:#adb5bd;margin:0;}
+  .quiz-result-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1rem;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid #f5f5f5;}
+  .result-row:last-child{border-bottom:none;}
+  .result-label{font-size:.82rem;color:#6c757d;}
+  .result-val{font-size:.88rem;font-weight:700;color:#1a1a2e;}
+  .pass-banner{background:#d1f0e0;border:1.5px solid #a3d9b8;border-radius:10px;padding:.85rem 1.25rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+  .pass-banner i{color:#198754;font-size:1.2rem;}
+  .pass-banner span{font-size:.875rem;color:#0a5c35;font-weight:600;}
+  .fail-banner{background:#f8d7da;border:1.5px solid #f1aeb5;border-radius:10px;padding:.85rem 1.25rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+  .fail-banner i{color:#dc3545;font-size:1.2rem;}
+  .fail-banner span{font-size:.875rem;color:#842029;font-weight:600;}
+  .no-topic-state{text-align:center;padding:4rem 2rem;color:#adb5bd;}
+  .no-topic-state i{font-size:2.5rem;display:block;margin-bottom:1rem;}
+  @media(max-width:768px){.cpls-sidebar,.topic-panel{display:none;}.study-content{padding:1.25rem;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="cpls-sidebar">
+    <div class="cpls-sidebar-header">
+      <div class="cpls-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="cpls-sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="cpls-role-badge">Student</span>
+    </div>
+    <nav class="cpls-sidebar-nav">
+      <div class="cpls-nav-section">Learning</div>
+      <a href="{% url 'dashboard:student_home' %}" class="cpls-nav-link"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+      <a href="{% url 'dashboard:my_courses' %}" class="cpls-nav-link active"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:browse_courses' %}" class="cpls-nav-link"><i class="bi bi-search"></i> Browse Courses</a>
+      <div class="cpls-nav-section" style="margin-top:.75rem;">Progress</div>
+      <a href="{% url 'dashboard:my_progress' %}" class="cpls-nav-link"><i class="bi bi-graph-up"></i> My Progress</a>
+      <a href="{% url 'dashboard:my_quizzes' %}" class="cpls-nav-link"><i class="bi bi-patch-question"></i> Quiz History</a>
+      <a href="{% url 'dashboard:my_exams' %}" class="cpls-nav-link"><i class="bi bi-file-earmark-check"></i> My Exams</a>
+      <div class="cpls-nav-section" style="margin-top:.75rem;">Alerts</div>
+      <a href="{% url 'dashboard:notifications' %}" class="cpls-nav-link"><i class="bi bi-bell"></i> Notifications</a>
+    </nav>
+    <div class="cpls-sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+
+    <!-- Topic list panel -->
+    <div class="topic-panel">
+      <div class="topic-panel-header">
+        <div class="course-code-sm">{{ course.code }}</div>
+        <div class="course-title-sm">{{ course.title }}</div>
+        {% if topics %}
+        <div class="course-progress-wrap">
+          {% with done=topics|length %}
+          <div class="cp-label">
+            <span>Progress</span>
+            <span>
+              {% for t in topics %}{% if t.is_done %}{% with c=forloop.counter %}{% endwith %}{% endif %}{% endfor %}
+              {{ topics|length }} topics
+            </span>
+          </div>
+          <div class="cp-bar">
+            <div class="cp-fill" style="width:{{ progress_percent|default:0 }}%"></div>
+          </div>
+          {% endwith %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% for t in topics %}
+      {% if t.is_done %}
+        <a href="{% url 'dashboard:topic_study' course.pk t.topic.pk %}"
+           class="topic-nav-item {% if topic and topic.pk == t.topic.pk %}active{% endif %}">
+          <div class="t-nav-icon tn-done"><i class="bi bi-check-lg"></i></div>
+          <div class="t-nav-info">
+            <div class="t-nav-num">Topic {{ t.topic.order_index }}</div>
+            <div class="t-nav-name">{{ t.topic.title }}</div>
+          </div>
+          {% if t.quiz_score is not None %}<div class="t-nav-score">{{ t.quiz_score }}%</div>{% endif %}
+        </a>
+      {% elif t.is_active %}
+        <a href="{% url 'dashboard:topic_study' course.pk t.topic.pk %}"
+           class="topic-nav-item active">
+          <div class="t-nav-icon tn-active"><i class="bi bi-play-fill"></i></div>
+          <div class="t-nav-info">
+            <div class="t-nav-num">Topic {{ t.topic.order_index }}</div>
+            <div class="t-nav-name">{{ t.topic.title }}</div>
+          </div>
+        </a>
+      {% else %}
+        <span class="topic-nav-item locked">
+          <div class="t-nav-icon tn-locked"><i class="bi bi-lock-fill"></i></div>
+          <div class="t-nav-info">
+            <div class="t-nav-num">Topic {{ t.topic.order_index }}</div>
+            <div class="t-nav-name">{{ t.topic.title }}</div>
+          </div>
+        </span>
+      {% endif %}
+      {% empty %}
+        <div style="padding:1.5rem;text-align:center;font-size:.82rem;color:#adb5bd;">
+          No topics added yet.
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Study content -->
+    <div class="study-content">
+
+      {% if topic %}
+      <div class="content-header">
+        <div>
+          <div class="content-title">{{ topic.title }}</div>
+          <div class="content-meta">
+            <span><i class="bi bi-journal-text"></i> {{ notes|length }} lecture note{{ notes|length|pluralize }}</span>
+            <span><i class="bi bi-patch-question"></i> Pass mark: {{ pass_threshold }}%</span>
+          </div>
+        </div>
+        <a href="{% url 'dashboard:my_courses' %}"
+           style="font-size:.8rem;color:#6c757d;text-decoration:none;display:flex;align-items:center;gap:.3rem;white-space:nowrap;">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+
+      <!-- Tab navigation -->
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('notes',this)">
+          <i class="bi bi-file-text me-1"></i>Lecture Notes
+        </button>
+        <button class="tab-btn" onclick="showTab('quiz',this)">
+          <i class="bi bi-patch-question me-1"></i>Topic Quiz
+        </button>
+      </div>
+
+      <!-- Notes tab -->
+      <div id="tab-notes">
+        <div class="notes-card">
+          <div style="font-size:.82rem;font-weight:600;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;">
+            Study Materials
+          </div>
+          {% for note in notes %}
+          <div class="note-file-row">
+            <div class="note-file-icon {% if note.file_type == 'pdf' %}nf-pdf{% elif note.file_type == 'docx' or note.file_type == 'doc' %}nf-docx{% else %}nf-other{% endif %}">
+              <i class="bi bi-file-earmark-{% if note.file_type == 'pdf' %}pdf{% elif note.file_type == 'docx' or note.file_type == 'doc' %}word{% else %}text{% endif %}"></i>
+            </div>
+            <div class="note-file-info">
+              <div class="note-file-name">{{ note.title }}</div>
+              <div class="note-file-meta">
+                {{ note.file_type|upper }} · {{ note.file_size }} · Uploaded {{ note.uploaded_at|date:"j M Y" }}
+              </div>
+            </div>
+            <a href="{{ note.file.url }}" class="btn-view-note" target="_blank">
+              <i class="bi bi-eye"></i> View
+            </a>
+          </div>
+          {% empty %}
+          <div class="empty-notes">
+            <i class="bi bi-file-earmark-text"></i>
+            <p>No lecture notes uploaded for this topic yet.<br>Check back later or contact your lecturer.</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="background:#e7f0ff;border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:.75rem;">
+          <i class="bi bi-info-circle-fill" style="color:#0d6efd;font-size:1.1rem;flex-shrink:0;"></i>
+          <p style="font-size:.82rem;color:#0a58ca;margin:0;line-height:1.5;">
+            Review the lecture notes above, then click <strong>Topic Quiz</strong> to test your understanding.
+            You must score ≥ <strong>{{ pass_threshold }}%</strong> to unlock the next topic.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quiz tab -->
+      <div id="tab-quiz" style="display:none;">
+        {% if quiz_passed %}
+          <div class="pass-banner">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>You passed this quiz! Next topic is now unlocked.</span>
+          </div>
+          <div class="quiz-result-card">
+            <div style="font-size:.88rem;font-weight:700;color:#1a1a2e;margin-bottom:.75rem;">Your Best Result</div>
+            <div class="result-row"><span class="result-label">Status</span><span class="result-val" style="color:#198754;">Passed ✓</span></div>
+            <div class="result-row"><span class="result-label">Pass mark</span><span class="result-val">{{ pass_threshold }}%</span></div>
+            <div style="margin-top:1rem;">
+              <a href="{% url 'dashboard:take_quiz' topic.pk %}"
+                 style="display:inline-flex;align-items:center;gap:.35rem;border:1.5px solid #dee2e6;border-radius:8px;padding:.45rem 1rem;font-size:.8rem;font-weight:600;color:#495057;text-decoration:none;">
+                <i class="bi bi-arrow-repeat"></i> Retake to improve score
+              </a>
+            </div>
+          </div>
+
+        {% elif quiz_attempted %}
+          <div class="fail-banner">
+            <i class="bi bi-x-circle-fill"></i>
+            <span>You haven't passed yet. Score at least {{ pass_threshold }}% to unlock the next topic.</span>
+          </div>
+          <div class="quiz-result-card">
+            <div style="font-size:.88rem;font-weight:700;color:#1a1a2e;margin-bottom:.75rem;">Last Attempt</div>
+            <div class="result-row"><span class="result-label">Status</span><span class="result-val" style="color:#dc3545;">Not passed</span></div>
+            <div class="result-row"><span class="result-label">Pass mark required</span><span class="result-val">{{ pass_threshold }}%</span></div>
+            <div style="margin-top:1rem;">
+              <a href="{% url 'dashboard:take_quiz' topic.pk %}"
+                 style="display:inline-flex;align-items:center;gap:.35rem;background:#0d6efd;color:#fff;border-radius:8px;padding:.5rem 1.25rem;font-size:.82rem;font-weight:700;text-decoration:none;">
+                <i class="bi bi-arrow-repeat"></i> Try Again
+              </a>
+            </div>
+          </div>
+
+        {% else %}
+          <div class="quiz-ready-card">
+            <div style="font-size:2rem;margin-bottom:.75rem;">📝</div>
+            <h5>Ready for the quiz?</h5>
+            <p>Make sure you've reviewed all lecture notes before starting.</p>
+            <div class="quiz-info-pills">
+              <div class="quiz-pill"><i class="bi bi-clock me-1"></i>Timed quiz</div>
+              <div class="quiz-pill"><i class="bi bi-check2-circle me-1"></i>Pass: {{ pass_threshold }}%</div>
+            </div>
+            <a href="{% url 'dashboard:take_quiz' topic.pk %}" class="btn-start-quiz">
+              <i class="bi bi-play-fill me-1"></i> Start Quiz
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      {% else %}
+      <!-- No topic selected / no topics exist -->
+      <div class="no-topic-state">
+        <i class="bi bi-journal-text"></i>
+        <p style="font-size:1rem;font-weight:600;color:#6c757d;">No topics available yet.</p>
+        <p style="font-size:.85rem;">Your lecturer hasn't added any topics to this course yet. Check back soon.</p>
+        <a href="{% url 'dashboard:my_courses' %}"
+           style="display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;color:#0d6efd;font-size:.85rem;text-decoration:none;font-weight:600;">
+          <i class="bi bi-arrow-left"></i> Back to My Courses
+        </a>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function showTab(tab, btn) {
+    document.getElementById('tab-notes').style.display = tab === 'notes' ? 'block' : 'none';
+    document.getElementById('tab-quiz').style.display  = tab === 'quiz'  ? 'block' : 'none';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+</script>
+{% endblock %}

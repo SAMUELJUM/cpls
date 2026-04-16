@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CPLS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-section {
+        min-height: calc(100vh - 66px);
+        display: flex;
+        align-items: center;
+        padding: 3rem 0;
+    }
+    .auth-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 40px rgba(13, 110, 253, 0.10), 0 2px 12px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+    .auth-card-left {
+        background: linear-gradient(145deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-card-left::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+    .auth-card-left::after {
+        content: '';
+        position: absolute;
+        bottom: -80px; left: -40px;
+        width: 280px; height: 280px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(8px);
+        border-radius: 50px;
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #fff;
+        width: fit-content;
+        z-index: 1;
+        position: relative;
+    }
+    .panel-heading {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        z-index: 1;
+        position: relative;
+        margin-top: 1rem;
+    }
+    .panel-heading span { color: #a8d8ff; }
+    .panel-desc {
+        color: rgba(255,255,255,0.75);
+        font-size: 0.88rem;
+        line-height: 1.65;
+        z-index: 1;
+        position: relative;
+        margin-top: 0.75rem;
+    }
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        z-index: 1;
+        position: relative;
+    }
+    .feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        color: rgba(255,255,255,0.8);
+        font-size: 0.875rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li i { color: #a8d8ff; font-size: 0.9rem; margin-top: 0.15rem; flex-shrink: 0; }
+    .auth-card-right {
+        background: #fff;
+        padding: 2.5rem 2.5rem;
+        overflow-y: auto;
+        max-height: 90vh;
+    }
+    .auth-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #1a1a2e;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.3rem;
+    }
+    .auth-subtitle {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 1.75rem;
+    }
+    .auth-subtitle a { color: #0d6efd; font-weight: 600; text-decoration: none; }
+    .auth-subtitle a:hover { text-decoration: underline; }
+    .form-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #495057;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.4rem;
+    }
+    .form-control, .form-select {
+        border: 1.5px solid #dee2e6;
+        border-radius: 10px;
+        padding: 0.68rem 1rem;
+        font-size: 0.93rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+    }
+    .input-group .form-control { border-right: none; border-radius: 10px 0 0 10px; }
+    .input-group-text {
+        border: 1.5px solid #dee2e6;
+        border-left: none;
+        border-radius: 0 10px 10px 0;
+        background: #fff;
+        color: #6c757d;
+    }
+    .btn-register {
+        background: #0d6efd;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        width: 100%;
+        transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+    }
+    .btn-register:hover {
+        background: #0b5ed7;
+        box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+        transform: translateY(-1px);
+    }
+    .btn-register:active { transform: translateY(0); }
+    .field-error { font-size: 0.78rem; color: #dc3545; margin-top: 0.25rem; }
+    .non-field-errors {
+        background: #fff3f3;
+        border: 1px solid #f5c6cb;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.875rem;
+        color: #842029;
+    }
+    .password-hint {
+        background: #f0f6ff;
+        border: 1px solid #cfe2ff;
+        border-radius: 8px;
+        padding: 0.6rem 0.85rem;
+        font-size: 0.78rem;
+        color: #0a58ca;
+        line-height: 1.5;
+    }
+    .terms-text {
+        font-size: 0.78rem;
+        color: #6c757d;
+        text-align: center;
+        line-height: 1.5;
+        margin-top: 0.75rem;
+    }
+    .terms-text a { color: #0d6efd; font-weight: 500; text-decoration: none; }
+    .section-divider {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #adb5bd;
+        margin: 1.25rem 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .section-divider::before, .section-divider::after {
+        content: ''; flex: 1; height: 1px; background: #e9ecef;
+    }
+
+    /* ── Back to home ── */
+    .back-to-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: #6c757d;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        margin-bottom: 1.25rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 8px;
+        border: 1.5px solid #e9ecef;
+        background: #fff;
+        transition: all 0.2s;
+        width: fit-content;
+    }
+    .back-to-home:hover {
+        border-color: #0d6efd;
+        color: #0d6efd;
+        background: #f0f6ff;
+    }
+
+    @media (max-width: 768px) {
+        .auth-card-left { display: none; }
+        .auth-card-right { padding: 2rem 1.5rem; max-height: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-11">
+
+                <a href="{% url 'home' %}" class="back-to-home">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                </a>
+
+                <div class="card auth-card">
+                    <div class="row g-0">
+
+                        <!-- Left decorative panel -->
+                        <div class="col-md-4 auth-card-left">
+                            <div>
+                                <div class="brand-badge">
+                                    <i class="bi bi-mortarboard-fill"></i> CPLS Platform
+                                </div>
+                                <h2 class="panel-heading">
+                                    Join thousands<br>of <span>smart learners.</span>
+                                </h2>
+                                <p class="panel-desc">
+                                    Create your free account and let our predictive engine handle the rest.
+                                </p>
+                            </div>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-graph-up-arrow"></i><span><strong style="color:#fff;">Predictive analytics</strong> — know what you'll forget before you do</span></li>
+                                <li><i class="bi bi-clock-history"></i><span><strong style="color:#fff;">Spaced repetition</strong> — reminders timed to your memory curve</span></li>
+                                <li><i class="bi bi-phone"></i><span><strong style="color:#fff;">SMS & email alerts</strong> — never miss a critical review</span></li>
+                                <li><i class="bi bi-bar-chart-line"></i><span><strong style="color:#fff;">Progress tracking</strong> — see your mastery grow over time</span></li>
+                                <li><i class="bi bi-patch-check"></i><span><strong style="color:#fff;">Topic gating</strong> — advance only when you're ready</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- Right form panel -->
+                        <div class="col-md-8 auth-card-right">
+                            <h2 class="auth-title">Create your account</h2>
+                            <p class="auth-subtitle">
+                                Already registered? <a href="{% url 'account_login' %}">Sign in here</a>
+                            </p>
+
+                            {% if form.non_field_errors %}
+                            <div class="non-field-errors">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <form method="POST" action="{% url 'account_signup' %}">
+                                {% csrf_token %}
+
+                                <div class="section-divider">Personal details</div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_first_name">First name</label>
+                                        <input type="text" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                                            name="first_name" id="id_first_name" placeholder="Jane"
+                                            value="{{ form.first_name.value|default:'' }}" autocomplete="given-name" autofocus>
+                                        {% if form.first_name.errors %}<div class="field-error">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_last_name">Last name</label>
+                                        <input type="text" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                                            name="last_name" id="id_last_name" placeholder="Doe"
+                                            value="{{ form.last_name.value|default:'' }}" autocomplete="family-name">
+                                        {% if form.last_name.errors %}<div class="field-error">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_email">Email address</label>
+                                        <div class="input-group">
+                                            <input type="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                                name="email" id="id_email" placeholder="you@university.edu"
+                                                value="{{ form.email.value|default:'' }}" autocomplete="email">
+                                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                        </div>
+                                        {% if form.email.errors %}<div class="field-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_username">Username</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                                name="username" id="id_username" placeholder="janedoe123"
+                                                value="{{ form.username.value|default:'' }}" autocomplete="username">
+                                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                        </div>
+                                        {% if form.username.errors %}<div class="field-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="section-divider">Security</div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_password1">Password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                                name="password1" id="id_password1" placeholder="Min. 8 characters" autocomplete="new-password">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePass1"
+                                                style="border:1.5px solid #dee2e6;border-left:none;border-radius:0 10px 10px 0;">
+                                                <i class="bi bi-eye" id="icon1"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label" for="id_password2">Confirm password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                                name="password2" id="id_password2" placeholder="Repeat password" autocomplete="new-password">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePass2"
+                                                style="border:1.5px solid #dee2e6;border-left:none;border-radius:0 10px 10px 0;">
+                                                <i class="bi bi-eye" id="icon2"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="section-divider">Account Type</div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">I want to register as:</label>
+                                    <div class="d-flex gap-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="role" id="role_student" value="STUDENT" checked>
+                                            <label class="form-check-label" for="role_student">
+                                                <i class="bi bi-mortarboard me-1"></i> Student
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="role" id="role_lecturer" value="LECTURER">
+                                            <label class="form-check-label" for="role_lecturer">
+                                                <i class="bi bi-person-video3 me-1"></i> Lecturer
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="password-hint mb-4">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Must be at least 8 characters. Cannot be entirely numeric or too similar to your personal info.
+                                </div>
+
+                                {% if redirect_field_value %}
+                                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                                {% endif %}
+
+                                <button type="submit" class="btn-register">
+                                    <i class="bi bi-person-plus me-2"></i>Create Account
+                                </button>
+
+                                <p class="terms-text">
+                                    By registering you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+                                </p>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center text-muted small mt-3">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Your data is encrypted and secure. We never share your information.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleVisibility(btnId, fieldId, iconId) {
+        document.getElementById(btnId).addEventListener('click', () => {
+            const field = document.getElementById(fieldId);
+            const icon = document.getElementById(iconId);
+            const isPassword = field.type === 'password';
+            field.type = isPassword ? 'text' : 'password';
+            icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    }
+    toggleVisibility('togglePass1', 'id_password1', 'icon1');
+    toggleVisibility('togglePass2', 'id_password2', 'icon2');
+</script>
+{% endblock %}

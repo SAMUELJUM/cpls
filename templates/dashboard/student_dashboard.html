@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  * { box-sizing: border-box; }
+  .dash-wrapper { display:flex; min-height:calc(100vh - 56px); background:#f0f4f8; }
+
+  /* ── Sidebar ── */
+  .cpls-sidebar { width:255px; flex-shrink:0; background:#1a1a2e; display:flex; flex-direction:column; position:sticky; top:56px; height:calc(100vh - 56px); overflow-y:auto; z-index:100; }
+  .cpls-sidebar-header { padding:1.75rem 1.5rem 1.25rem; border-bottom:1px solid rgba(255,255,255,.07); }
+  .cpls-avatar { width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#0d6efd,#084298); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:800; color:#fff; margin-bottom:.75rem; overflow:hidden; flex-shrink:0; }.cpls-avatar img{width:100%;height:100%;object-fit:cover;border-radius:12px;}
+  .cpls-sidebar-name { font-size:.95rem; font-weight:700; color:#fff; line-height:1.2; }
+  .cpls-role-badge { display:inline-block; margin-top:.35rem; background:rgba(13,110,253,.25); border-radius:50px; padding:.15rem .65rem; font-size:.68rem; font-weight:600; color:#6ea8fe; text-transform:uppercase; letter-spacing:.06em; }
+  .cpls-sidebar-nav { padding:1rem 0; flex:1; }
+  .cpls-nav-section { padding:.35rem 1.5rem; font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.25); margin-top:.5rem; }
+  .cpls-nav-link { display:flex !important; align-items:center; gap:.75rem; padding:.6rem 1.5rem !important; font-size:.855rem !important; font-weight:500 !important; color:rgba(255,255,255,.6) !important; text-decoration:none !important; border-left:3px solid transparent; transition:all .2s; background:transparent !important; }
+  .cpls-nav-link:hover, .cpls-nav-link.active { background:rgba(255,255,255,.06) !important; color:#fff !important; border-left-color:#0d6efd; }
+  .cpls-nav-link i { font-size:.95rem; width:18px; text-align:center; flex-shrink:0; }
+  .cpls-nav-badge { margin-left:auto; background:rgba(220,53,69,.3); border-radius:50px; padding:.1rem .5rem; font-size:.65rem; font-weight:700; color:#f87171; }
+  .cpls-sidebar-footer { padding:1rem 1.5rem; border-top:1px solid rgba(255,255,255,.07); }
+  .cpls-sidebar-footer a { display:flex; align-items:center; gap:.5rem; font-size:.82rem; color:rgba(255,255,255,.4); text-decoration:none; transition:color .2s; }
+  .cpls-sidebar-footer a:hover { color:#fff; }
+
+  /* ── Main ── */
+  .dash-main { flex:1; padding:2rem; overflow-x:hidden; }
+  .dash-topbar { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+  .page-title { font-size:1.5rem; font-weight:800; color:#1a1a2e; letter-spacing:-.03em; }
+  .page-subtitle { font-size:.875rem; color:#6c757d; margin-top:.15rem; }
+
+  /* ── Alert banner ── */
+  .alert-banner { background:linear-gradient(90deg,#fff3cd,#fff8e7); border:1.5px solid #ffc107; border-radius:12px; padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.85rem; }
+  .alert-banner i { font-size:1.2rem; color:#856404; flex-shrink:0; }
+  .alert-banner-text { flex:1; }
+  .alert-banner-text strong { font-size:.88rem; color:#664d03; display:block; }
+  .alert-banner-text span { font-size:.78rem; color:#856404; }
+  .btn-review { background:#ffc107; color:#664d03; border:none; border-radius:8px; padding:.35rem .9rem; font-size:.78rem; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .btn-review:hover { background:#e0a800; color:#664d03; }
+
+  /* ── Stat cards ── */
+  .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; margin-bottom:2rem; }
+  .stat-card { background:#fff; border-radius:14px; padding:1.4rem; box-shadow:0 2px 12px rgba(0,0,0,.05); position:relative; overflow:hidden; }
+  .stat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; }
+  .stat-card:nth-child(1)::after { background:linear-gradient(90deg,#0d6efd,#6ea8fe); }
+  .stat-card:nth-child(2)::after { background:linear-gradient(90deg,#198754,#34d399); }
+  .stat-card:nth-child(3)::after { background:linear-gradient(90deg,#fd7e14,#fbbf24); }
+  .stat-card:nth-child(4)::after { background:linear-gradient(90deg,#0a58ca,#0d6efd); }
+  .stat-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; margin-bottom:.75rem; }
+  .stat-value { font-size:1.7rem; font-weight:800; color:#1a1a2e; letter-spacing:-.03em; line-height:1; }
+  .stat-label { font-size:.72rem; color:#6c757d; text-transform:uppercase; letter-spacing:.06em; margin-top:.3rem; }
+  .stat-sub { font-size:.72rem; color:#198754; font-weight:600; margin-top:.2rem; }
+
+  /* ── Layout ── */
+  .content-grid { display:grid; grid-template-columns:1fr 320px; gap:1.5rem; margin-bottom:1.5rem; }
+
+  /* ── Course cards ── */
+  .section-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem; }
+  .section-hdr h5 { font-size:.95rem; font-weight:800; color:#1a1a2e; margin:0; }
+  .section-hdr a { font-size:.8rem; color:#0d6efd; text-decoration:none; font-weight:600; }
+  .course-card { background:#fff; border-radius:14px; padding:1.4rem; box-shadow:0 2px 12px rgba(0,0,0,.05); margin-bottom:1rem; border:1.5px solid transparent; transition:all .2s; }
+  .course-card:hover { border-color:#b6d4fe; box-shadow:0 8px 24px rgba(13,110,253,.1); }
+  .course-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.85rem; }
+  .course-code { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#0d6efd; }
+  .course-name { font-size:.95rem; font-weight:700; color:#1a1a2e; margin-top:.15rem; }
+  .course-badge { padding:.2rem .65rem; border-radius:50px; font-size:.68rem; font-weight:700; }
+  .badge-active { background:#d1f0e0; color:#0a5c35; }
+  .badge-exam { background:#fff3cd; color:#856404; }
+  .topic-item { display:flex; align-items:center; gap:.65rem; padding:.4rem 0; border-bottom:1px solid #f5f5f5; }
+  .topic-item:last-child { border-bottom:none; }
+  .topic-status-icon { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.65rem; flex-shrink:0; }
+  .t-done { background:#d1f0e0; color:#198754; }
+  .t-active { background:#e7f0ff; color:#0d6efd; }
+  .t-locked { background:#f0f0f0; color:#adb5bd; }
+  .topic-item-label { font-size:.8rem; color:#495057; flex:1; }
+  .topic-item-label.locked { color:#adb5bd; }
+  .topic-score { font-size:.72rem; font-weight:700; color:#198754; }
+  .course-footer { display:flex; align-items:center; justify-content:space-between; margin-top:.85rem; }
+  .progress-mini { flex:1; height:5px; background:#e9ecef; border-radius:50px; overflow:hidden; margin-right:1rem; }
+  .progress-mini-fill { height:100%; border-radius:50px; background:linear-gradient(90deg,#0d6efd,#6ea8fe); }
+  .btn-continue { display:inline-flex; align-items:center; gap:.35rem; background:#0d6efd; color:#fff !important; border:none; border-radius:8px; padding:.45rem 1rem; font-size:.78rem; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; text-decoration:none !important; transition:background .2s; white-space:nowrap; }
+  .btn-continue:hover { background:#0b5ed7; }
+  .btn-exam { background:linear-gradient(135deg,#ffc107,#e0a800); color:#664d03 !important; }
+
+  /* ── Widgets ── */
+  .widget-card { background:#fff; border-radius:14px; padding:1.4rem; box-shadow:0 2px 12px rgba(0,0,0,.05); margin-bottom:1.25rem; }
+  .widget-title { font-size:.88rem; font-weight:800; color:#1a1a2e; margin-bottom:1rem; display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+  .widget-title i { color:#0d6efd; font-size:.9rem; }
+  .retention-ring-wrap { display:flex; align-items:center; gap:1.25rem; margin-bottom:1rem; }
+  .ring-stats { display:flex; flex-direction:column; gap:.4rem; }
+  .ring-stat-row { display:flex; align-items:center; gap:.5rem; }
+  .ring-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .ring-stat-text { font-size:.75rem; color:#6c757d; }
+  .ring-stat-text strong { color:#1a1a2e; }
+  .ret-chart { display:flex; flex-direction:column; gap:.55rem; }
+  .ret-row { display:flex; align-items:center; gap:.75rem; }
+  .ret-label { font-size:.72rem; color:#6c757d; width:100px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ret-bar-bg { flex:1; height:18px; background:#f0f0f0; border-radius:6px; overflow:hidden; }
+  .ret-bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:.5rem; font-size:.65rem; font-weight:700; color:#fff; min-width:24px; }
+  .fill-g { background:linear-gradient(90deg,#198754,#34d399); }
+  .fill-o { background:linear-gradient(90deg,#fd7e14,#fbbf24); }
+  .fill-r { background:linear-gradient(90deg,#dc3545,#f87171); }
+  .ret-pct { font-size:.75rem; font-weight:700; color:#1a1a2e; width:32px; text-align:right; flex-shrink:0; }
+  .notif-item { display:flex; gap:.75rem; padding:.65rem 0; border-bottom:1px solid #f5f5f5; }
+  .notif-item:last-child { border-bottom:none; }
+  .notif-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:.85rem; flex-shrink:0; }
+  .ni-sms { background:#fff3cd; color:#856404; }
+  .ni-email { background:#e7f0ff; color:#0d6efd; }
+  .ni-warn { background:#f8d7da; color:#842029; }
+  .ni-success { background:#d1f0e0; color:#0a5c35; }
+  .notif-text { font-size:.78rem; color:#495057; line-height:1.45; flex:1; }
+  .notif-text strong { color:#1a1a2e; display:block; font-size:.8rem; }
+  .notif-time { font-size:.68rem; color:#adb5bd; margin-top:.15rem; }
+  .unread { background:#fff8e1; border-radius:8px; padding:0 .5rem; margin:0 -.5rem; }
+
+  .empty-box { text-align:center; padding:2rem 1rem; color:#adb5bd; }
+  .empty-box i { font-size:1.75rem; display:block; margin-bottom:.5rem; }
+  .empty-box p { font-size:.8rem; margin:0; }
+
+  @media(max-width:1100px) { .stat-grid { grid-template-columns:repeat(2,1fr); } .content-grid { grid-template-columns:1fr; } }
+  @media(max-width:768px) { .cpls-sidebar { display:none; } .stat-grid { grid-template-columns:1fr 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="cpls-sidebar">
+    <div class="cpls-sidebar-header">
+      <div class="cpls-avatar">
+        {% if request.user.profile_picture %}
+          <img src="{{ request.user.profile_picture.url }}" alt="Profile">
+        {% else %}
+          {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+        {% endif %}
+      </div>
+      <div class="cpls-sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="cpls-role-badge">Student</span>
+    </div>
+    <nav class="cpls-sidebar-nav">
+      <div class="cpls-nav-section">Learning</div>
+      <a href="{% url 'dashboard:student_home' %}" class="cpls-nav-link active"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+      <a href="{% url 'dashboard:my_courses' %}" class="cpls-nav-link"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:browse_courses' %}" class="cpls-nav-link"><i class="bi bi-search"></i> Browse Courses</a>
+      <div class="cpls-nav-section">Progress</div>
+      <a href="{% url 'dashboard:my_progress' %}" class="cpls-nav-link"><i class="bi bi-graph-up"></i> My Progress</a>
+      <a href="{% url 'dashboard:my_quizzes' %}" class="cpls-nav-link"><i class="bi bi-patch-question"></i> Quiz History</a>
+      <a href="{% url 'dashboard:my_exams' %}" class="cpls-nav-link"><i class="bi bi-file-earmark-check"></i> My Exams</a>
+      <div class="cpls-nav-section">Alerts</div>
+      <a href="{% url 'dashboard:notifications' %}" class="cpls-nav-link">
+        <i class="bi bi-bell"></i> Notifications
+        {% if unread_notifications_count %}<span class="cpls-nav-badge">{{ unread_notifications_count }}</span>{% endif %}
+      </a>
+    </nav>
+    <div class="cpls-sidebar-footer">
+      <a href="{% url 'dashboard:account_settings' %}"><i class="bi bi-gear"></i> Settings</a>
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="dash-main">
+
+    <!-- Top bar -->
+    <div class="dash-topbar">
+      <div>
+        <div class="page-title">Good {{ greeting }}, {{ request.user.first_name|default:"there" }} 👋</div>
+        {% if at_risk_topics %}
+        <div class="page-subtitle" style="color:#856404;">{{ at_risk_topics|length }} topic{{ at_risk_topics|length|pluralize }} need{{ at_risk_topics|length|pluralize:"s," }} your attention today.</div>
+        {% else %}
+        <div class="page-subtitle">You're on track — keep it up!</div>
+        {% endif %}
+      </div>
+      <a href="{% url 'dashboard:browse_courses' %}" class="btn-continue" style="padding:.6rem 1.25rem;font-size:.875rem;">
+        <i class="bi bi-search"></i> Browse Courses
+      </a>
+    </div>
+
+    <!-- Retention alert banner — only if topics below 60% -->
+    {% if at_risk_topics %}
+    <div class="alert-banner">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div class="alert-banner-text">
+        <strong>Retention alert — {{ at_risk_topics|length }} topic{{ at_risk_topics|length|pluralize }} below 60%</strong>
+        <span>
+          {% for topic in at_risk_topics|slice:":3" %}
+            <em>{{ topic.name }}</em> ({{ topic.retention }}%){% if not forloop.last %}, {% endif %}
+          {% endfor %}
+          {% if at_risk_topics|length > 3 %} and {{ at_risk_topics|length|add:"-3" }} more{% endif %}.
+          Review your notes to prevent further decay.
+        </span>
+      </div>
+      <a href="{% url 'dashboard:my_progress' %}" class="btn-review">Review Now</a>
+    </div>
+    {% endif %}
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e7f0ff;color:#0d6efd;"><i class="bi bi-book-half"></i></div>
+        <div class="stat-value">{{ enrolled_courses_count }}</div>
+        <div class="stat-label">Enrolled Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#d1f0e0;color:#198754;"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-value">{{ topics_completed }}</div>
+        <div class="stat-label">Topics Completed</div>
+        {% if topics_remaining %}<div class="stat-sub">{{ topics_remaining }} remaining</div>{% endif %}
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fff3cd;color:#856404;"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="stat-value">{{ avg_retention }}%</div>
+        <div class="stat-label">Avg Retention</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e0eaff;color:#0a58ca;"><i class="bi bi-patch-check"></i></div>
+        <div class="stat-value">{{ quizzes_passed }}</div>
+        <div class="stat-label">Quizzes Passed</div>
+        {% if pass_rate %}<div class="stat-sub">{{ pass_rate }}% pass rate</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- Left: courses -->
+      <div>
+        <div class="section-hdr">
+          <h5>My Enrolled Courses</h5>
+          <a href="{% url 'dashboard:my_courses' %}">View all →</a>
+        </div>
+
+        {% for course in enrolled_courses_list %}
+        <div class="course-card">
+          <div class="course-card-header">
+            <div>
+              <div class="course-code">{{ course.code }}</div>
+              <div class="course-name">{{ course.name }}</div>
+            </div>
+            <span class="course-badge {% if course.exam_ready %}badge-exam{% else %}badge-active{% endif %}">
+              {% if course.exam_ready %}Exam Ready{% else %}In Progress{% endif %}
+            </span>
+          </div>
+
+          {% for topic in course.topics|slice:":5" %}
+          <div class="topic-item">
+            <div class="topic-status-icon {% if topic.status == 'completed' %}t-done{% elif topic.status == 'current' %}t-active{% else %}t-locked{% endif %}">
+              {% if topic.status == 'completed' %}<i class="bi bi-check-lg"></i>
+              {% elif topic.status == 'current' %}<i class="bi bi-play-fill"></i>
+              {% else %}<i class="bi bi-lock-fill"></i>{% endif %}
+            </div>
+            <span class="topic-item-label {% if topic.status == 'locked' %}locked{% endif %}">
+              {{ topic.order }}. {{ topic.name }}
+              {% if topic.status == 'current' %}<span style="font-size:.65rem;background:#e7f0ff;color:#0d6efd;border-radius:4px;padding:.1rem .4rem;margin-left:.3rem;">Current</span>{% endif %}
+            </span>
+          </div>
+          {% empty %}
+          <div style="font-size:.8rem;color:#adb5bd;padding:.5rem 0;">No topics available.</div>
+          {% endfor %}
+
+          {% if course.topics|length > 5 %}
+          <div style="font-size:.72rem;color:#adb5bd;margin-top:.35rem;text-align:center;">+ {{ course.topics|length|add:"-5" }} more topics</div>
+          {% endif %}
+
+          <div class="course-footer">
+            <div class="progress-mini">
+              <div class="progress-mini-fill" style="width:{{ course.progress_percentage }}%"></div>
+            </div>
+            <span style="font-size:.72rem;color:#6c757d;margin-right:1rem;">{{ course.completed_topics }}/{{ course.total_topics }}</span>
+            <a href="{% url 'dashboard:course_study' course.id %}" class="btn-continue {% if course.exam_ready %}btn-exam{% endif %}">
+              {% if course.exam_ready %}<i class="bi bi-file-earmark-check"></i> Take Exam
+              {% else %}<i class="bi bi-play-fill"></i> Continue{% endif %}
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="course-card" style="text-align:center;padding:3rem;">
+          <i class="bi bi-book" style="font-size:3rem;color:#dee2e6;display:block;margin-bottom:1rem;"></i>
+          <h6 style="color:#6c757d;margin-bottom:.5rem;">No enrolled courses yet</h6>
+          <p style="font-size:.85rem;color:#adb5bd;margin-bottom:1.5rem;">Browse available courses to start learning.</p>
+          <a href="{% url 'dashboard:browse_courses' %}" class="btn-continue" style="display:inline-flex;">
+            <i class="bi bi-search"></i> Browse Courses
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Right: widgets -->
+      <div>
+
+        <!-- Retention Overview — Ebbinghaus forgetting curve per topic -->
+        {% if retention_topics %}
+        <div class="widget-card" style="padding:0;">
+          <!-- Header with ring -->
+          <div style="padding:1.25rem 1.5rem 1rem;">
+            <div class="widget-title" style="margin-bottom:1rem;"><i class="bi bi-graph-up-arrow"></i> Memory Retention Tracker</div>
+            <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+              <svg width="80" height="80" viewBox="0 0 80 80" flex-shrink="0">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#e9ecef" stroke-width="10"/>
+                <circle cx="40" cy="40" r="32" fill="none"
+                  stroke="{% if avg_retention >= 75 %}#198754{% elif avg_retention >= 60 %}#fd7e14{% else %}#dc3545{% endif %}"
+                  stroke-width="10"
+                  stroke-dasharray="{{ ring_dash_value }} 201"
+                  stroke-dashoffset="50" transform="rotate(-90 40 40)"/>
+                <text x="40" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#1a1a2e">{{ avg_retention }}%</text>
+                <text x="40" y="48" text-anchor="middle" font-size="7" fill="#6c757d">average</text>
+              </svg>
+              <div style="flex:1;min-width:120px;">
+                <div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#198754;flex-shrink:0;"></span>
+                  <span style="font-size:.8rem;color:#495057;"><strong>{{ topics_above_75 }}</strong> strong (&gt;75%)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#fd7e14;flex-shrink:0;"></span>
+                  <span style="font-size:.8rem;color:#495057;"><strong>{{ topics_at_risk }}</strong> at risk (60–75%)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:.4rem;">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#dc3545;flex-shrink:0;"></span>
+                  <span style="font-size:.8rem;color:#495057;"><strong>{{ topics_critical }}</strong> critical (&lt;60%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-topic table -->
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+              <thead>
+                <tr style="background:#f8f9fa;border-top:1px solid #e9ecef;border-bottom:1px solid #e9ecef;">
+                  <th style="padding:.6rem 1rem;text-align:left;font-weight:700;color:#6c757d;white-space:nowrap;">Topic</th>
+                  <th style="padding:.6rem .75rem;text-align:center;font-weight:700;color:#6c757d;white-space:nowrap;">Retention</th>
+                  <th style="padding:.6rem .75rem;text-align:center;font-weight:700;color:#6c757d;white-space:nowrap;">Forget Rate</th>
+                  <th style="padding:.6rem .75rem;text-align:center;font-weight:700;color:#6c757d;white-space:nowrap;">Stability</th>
+                  <th style="padding:.6rem 1rem;text-align:center;font-weight:700;color:#6c757d;white-space:nowrap;">Review By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for topic in retention_topics %}
+                <tr style="border-bottom:1px solid #f0f0f0;{% if topic.status == 'critical' %}background:#fff8f8;{% elif topic.status == 'warning' %}background:#fffdf5;{% endif %}">
+                  <td style="padding:.75rem 1rem;">
+                    <div style="font-weight:600;color:#1a1a2e;">{{ topic.name|truncatechars:22 }}</div>
+                    <div style="font-size:.7rem;color:#adb5bd;">{{ topic.attempts }} attempt{{ topic.attempts|pluralize }} · {{ topic.study_mins }}min studied</div>
+                  </td>
+                  <td style="padding:.75rem;text-align:center;">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;gap:.25rem;">
+                      <span style="font-size:1rem;font-weight:800;color:{% if topic.retention >= 75 %}#198754{% elif topic.retention >= 60 %}#fd7e14{% else %}#dc3545{% endif %};">
+                        {{ topic.retention }}%
+                      </span>
+                      <div style="width:60px;height:5px;background:#e9ecef;border-radius:3px;overflow:hidden;">
+                        <div style="height:100%;width:{{ topic.retention }}%;background:{% if topic.retention >= 75 %}#198754{% elif topic.retention >= 60 %}#fd7e14{% else %}#dc3545{% endif %};border-radius:3px;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding:.75rem;text-align:center;">
+                    <span style="font-weight:700;color:{% if topic.forgetting_rate > 10 %}#dc3545{% elif topic.forgetting_rate > 3 %}#fd7e14{% else %}#198754{% endif %};">
+                      {{ topic.forgetting_rate }}%/day
+                    </span>
+                  </td>
+                  <td style="padding:.75rem;text-align:center;color:#6c757d;">
+                    {{ topic.decay_days }}d
+                  </td>
+                  <td style="padding:.75rem 1rem;text-align:center;">
+                    {% if topic.review_date == 'Overdue' %}
+                      <span style="background:#dc3545;color:#fff;padding:.2rem .6rem;border-radius:50px;font-size:.72rem;font-weight:700;">
+                        <i class="bi bi-exclamation-circle me-1"></i>Overdue
+                      </span>
+                    {% elif topic.review_date == 'Stable' %}
+                      <span style="background:#d1e7dd;color:#0f5132;padding:.2rem .6rem;border-radius:50px;font-size:.72rem;font-weight:600;">
+                        <i class="bi bi-check-circle me-1"></i>Stable
+                      </span>
+                    {% else %}
+                      <span style="font-weight:600;color:#0d6efd;font-size:.8rem;">{{ topic.review_date }}</span>
+                      {% if topic.review_days <= 1 %}
+                        <div style="font-size:.68rem;color:#dc3545;font-weight:600;">Tomorrow!</div>
+                      {% elif topic.review_days <= 3 %}
+                        <div style="font-size:.68rem;color:#fd7e14;">in {{ topic.review_days }} days</div>
+                      {% else %}
+                        <div style="font-size:.68rem;color:#adb5bd;">in {{ topic.review_days }} days</div>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div style="padding:.75rem 1rem;text-align:center;">
+            <a href="{% url 'dashboard:my_progress' %}" style="font-size:.78rem;color:#0d6efd;font-weight:600;text-decoration:none;">
+              Full progress report →
+            </a>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Notifications — real data only -->
+        <div class="widget-card">
+          <div class="widget-title">
+            <i class="bi bi-bell"></i> Recent Alerts
+            {% if unread_notifications_count %}
+            <span style="background:#dc3545;color:#fff;border-radius:50px;padding:.1rem .5rem;font-size:.65rem;font-weight:700;">{{ unread_notifications_count }} new</span>
+            {% endif %}
+          </div>
+          {% for notif in recent_notifications %}
+          <div class="notif-item {% if not notif.is_read %}unread{% endif %}">
+            <div class="notif-icon {{ notif.badge_class }}">
+              <i class="{{ notif.icon_class }}"></i>
+            </div>
+            <div class="notif-text">
+              <strong>{{ notif.title }}</strong>
+              {{ notif.message|truncatechars:75 }}
+              <div class="notif-time">
+                {{ notif.created_at|timesince }} ago
+                {% if notif.retention_value %}&middot; {{ notif.retention_percent }}% retention{% endif %}
+                &middot; {{ notif.channel_label }}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-box">
+            <i class="bi bi-bell-slash"></i>
+            <p>No alerts yet — keep studying!</p>
+          </div>
+          {% endfor %}
+          <a href="{% url 'dashboard:notifications' %}" style="display:block;text-align:center;margin-top:.75rem;font-size:.78rem;color:#0d6efd;font-weight:600;text-decoration:none;">View all notifications →</a>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

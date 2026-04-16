@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Notifications — CPLS{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f0f4f8; }
+    .page-header { background:#fff; border-bottom:1px solid #e9ecef; padding:1.5rem 0; margin-bottom:2rem; }
+    .page-header h1 { font-size:1.5rem; font-weight:800; color:#1a1a2e; margin:0; }
+    .notif-card { background:#fff; border-radius:14px; border:1.5px solid #e9ecef; padding:1.25rem 1.5rem; margin-bottom:1rem; display:flex; gap:1rem; align-items:flex-start; transition:border-color .2s,box-shadow .2s; position:relative; }
+    .notif-card:hover { border-color:#b6d4fe; box-shadow:0 4px 16px rgba(13,110,253,.07); }
+    .notif-card.unread { border-left:4px solid #0d6efd; background:#f8fbff; }
+    .notif-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+    .icon-retention   { background:#fff3cd; color:#856404; }
+    .icon-quiz        { background:#d1e7dd; color:#0f5132; }
+    .icon-exam        { background:#cff4fc; color:#055160; }
+    .icon-achievement { background:#f8d7da; color:#842029; }
+    .icon-general     { background:#e9ecef; color:#495057; }
+    .notif-body { flex:1; min-width:0; }
+    .notif-title { font-size:.95rem; font-weight:700; color:#1a1a2e; margin-bottom:.25rem; }
+    .notif-message { font-size:.875rem; color:#495057; line-height:1.6; margin-bottom:.5rem; }
+    .notif-meta { font-size:.78rem; color:#adb5bd; display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+    .notif-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .6rem; border-radius:50px; font-size:.72rem; font-weight:600; }
+    .badge-retention   { background:#fff3cd; color:#856404; }
+    .badge-quiz        { background:#d1e7dd; color:#0f5132; }
+    .badge-exam        { background:#cff4fc; color:#055160; }
+    .badge-achievement { background:#f8d7da; color:#842029; }
+    .badge-general     { background:#e9ecef; color:#495057; }
+    .unread-dot { width:8px; height:8px; background:#0d6efd; border-radius:50%; position:absolute; top:1.25rem; right:1.25rem; }
+    .empty-state { text-align:center; padding:4rem 2rem; color:#adb5bd; }
+    .empty-state i { font-size:3rem; margin-bottom:1rem; display:block; }
+    .filter-bar { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .filter-btn { padding:.4rem 1rem; border-radius:50px; border:1.5px solid #dee2e6; background:#fff; font-size:.82rem; font-weight:600; color:#495057; cursor:pointer; transition:all .2s; font-family:'Plus Jakarta Sans',sans-serif; }
+    .filter-btn:hover, .filter-btn.active { background:#0d6efd; border-color:#0d6efd; color:#fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'dashboard:student_home' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h1><i class="bi bi-bell me-2 text-primary"></i>Notifications</h1>
+            </div>
+            <span class="text-muted" style="font-size:.85rem;">{{ notifications.count }} total</span>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterNotifs('all',this)">All</button>
+        <button class="filter-btn" onclick="filterNotifs('RETENTION',this)"><i class="bi bi-graph-down me-1"></i>Retention</button>
+        <button class="filter-btn" onclick="filterNotifs('QUIZ',this)"><i class="bi bi-patch-question me-1"></i>Quizzes</button>
+        <button class="filter-btn" onclick="filterNotifs('EXAM',this)"><i class="bi bi-journal-check me-1"></i>Exams</button>
+        <button class="filter-btn" onclick="filterNotifs('ACHIEVEMENT',this)"><i class="bi bi-trophy me-1"></i>Achievements</button>
+    </div>
+
+    {% if notifications %}
+        {% for notif in notifications %}
+        <div class="notif-card {% if not notif.is_read %}unread{% endif %}" data-type="{{ notif.notification_type }}">
+            {% if not notif.is_read %}<span class="unread-dot"></span>{% endif %}
+
+            {% if notif.notification_type == 'RETENTION' %}
+                <div class="notif-icon icon-retention"><i class="bi bi-graph-down-arrow"></i></div>
+            {% elif notif.notification_type == 'QUIZ' %}
+                <div class="notif-icon icon-quiz"><i class="bi bi-patch-question-fill"></i></div>
+            {% elif notif.notification_type == 'EXAM' %}
+                <div class="notif-icon icon-exam"><i class="bi bi-journal-check"></i></div>
+            {% elif notif.notification_type == 'ACHIEVEMENT' %}
+                <div class="notif-icon icon-achievement"><i class="bi bi-trophy-fill"></i></div>
+            {% else %}
+                <div class="notif-icon icon-general"><i class="bi bi-bell-fill"></i></div>
+            {% endif %}
+
+            <div class="notif-body">
+                <div class="notif-title">{{ notif.title }}</div>
+                <div class="notif-message">{{ notif.message }}</div>
+                <div class="notif-meta">
+                    <span class="notif-badge
+                        {% if notif.notification_type == 'RETENTION' %}badge-retention
+                        {% elif notif.notification_type == 'QUIZ' %}badge-quiz
+                        {% elif notif.notification_type == 'EXAM' %}badge-exam
+                        {% elif notif.notification_type == 'ACHIEVEMENT' %}badge-achievement
+                        {% else %}badge-general{% endif %}">
+                        {{ notif.get_notification_type_display }}
+                    </span>
+                    {% if notif.course %}<span><i class="bi bi-book me-1"></i>{{ notif.course.title }}</span>{% endif %}
+                    {% if notif.topic %}<span><i class="bi bi-bookmark me-1"></i>{{ notif.topic.title }}</span>{% endif %}
+                    <span><i class="bi bi-clock me-1"></i>{{ notif.created_at|timesince }} ago</span>
+                </div>
+
+                <div class="mt-2 d-flex gap-2 flex-wrap">
+                {% if notif.notification_type == 'RETENTION' and notif.topic %}
+                    <a href="{% url 'dashboard:topic_study' notif.topic.course.pk notif.topic.pk %}" class="btn btn-sm btn-warning">
+                        <i class="bi bi-arrow-repeat me-1"></i>Revise Now
+                    </a>
+                {% elif notif.notification_type == 'QUIZ' and notif.topic %}
+                    <a href="{% url 'dashboard:topic_study' notif.topic.course.pk notif.topic.pk %}" class="btn btn-sm btn-success">
+                        <i class="bi bi-play-fill me-1"></i>Take Quiz
+                    </a>
+                {% elif notif.notification_type == 'EXAM' and notif.course %}
+                    <a href="{% url 'dashboard:take_exam' notif.course.pk %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-journal-check me-1"></i>Start Exam
+                    </a>
+                {% elif notif.notification_type == 'ACHIEVEMENT' and notif.course %}
+                    <a href="{% url 'dashboard:course_study' notif.course.pk %}" class="btn btn-sm btn-danger">
+                        <i class="bi bi-trophy me-1"></i>View Course
+                    </a>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-bell-slash"></i>
+            <p>No notifications yet. Complete quizzes to start tracking your retention.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function filterNotifs(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.notif-card').forEach(card => {
+        card.style.display = (type === 'all' || card.dataset.type === type) ? 'flex' : 'none';
+    });
+}
+</script>
+{% endblock %}

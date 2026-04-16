@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}Retention Charts - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+
+  /* Filter bar */
+  .filter-bar{background:#fff;border-radius:12px;padding:1rem 1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;}
+  .filter-label{font-size:.72rem;font-weight:700;color:#495057;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;display:block;}
+  .filter-bar select{border:1.5px solid #dee2e6;border-radius:8px;padding:.45rem .85rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;color:#1a1a2e;background:#fff;}
+  .filter-bar select:focus{outline:none;border-color:#0d6efd;}
+
+  /* Student chips */
+  .section-label{font-size:.78rem;font-weight:700;color:#495057;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.65rem;}
+  .student-chips{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.75rem;}
+  .student-chip{display:flex;align-items:center;gap:.5rem;background:#fff;border:1.5px solid #dee2e6;border-radius:50px;padding:.35rem .85rem;font-size:.8rem;font-weight:500;color:#495057;cursor:pointer;transition:all .2s;user-select:none;}
+  .student-chip:hover,.student-chip.active{border-color:#0d6efd;color:#0d6efd;background:#f0f6ff;}
+  .chip-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;color:#fff;flex-shrink:0;}
+
+  /* Charts grid */
+  .charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-bottom:2rem;}
+  .chart-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .chart-card.full{grid-column:1/-1;}
+  .chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;}
+  .chart-title{font-size:.95rem;font-weight:700;color:#1a1a2e;}
+  .chart-subtitle{font-size:.75rem;color:#6c757d;margin-top:.15rem;}
+
+  /* Risk badge */
+  .risk-badge{padding:.2rem .65rem;border-radius:50px;font-size:.7rem;font-weight:700;}
+  .badge-good{background:#d1f0e0;color:#0a5c35;}
+  .badge-warning{background:#fff3cd;color:#856404;}
+  .badge-critical{background:#f8d7da;color:#842029;}
+
+  /* Heatmap bars */
+  .heatmap{display:flex;flex-direction:column;gap:.55rem;}
+  .heatmap-row{display:flex;align-items:center;gap:.75rem;}
+  .heatmap-label{font-size:.75rem;color:#6c757d;width:150px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .heatmap-bar-wrap{flex:1;height:26px;background:#e9ecef;border-radius:8px;overflow:hidden;}
+  .heatmap-bar{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:.6rem;font-size:.7rem;font-weight:700;color:#fff;min-width:2rem;transition:width .8s ease;}
+  .bar-high{background:linear-gradient(90deg,#198754,#34d399);}
+  .bar-mid{background:linear-gradient(90deg,#fd7e14,#fbbf24);}
+  .bar-low{background:linear-gradient(90deg,#dc3545,#f87171);}
+  .heatmap-pct{font-size:.78rem;font-weight:700;color:#1a1a2e;width:36px;text-align:right;flex-shrink:0;}
+
+  /* Risk donut */
+  .donut-wrap{display:flex;align-items:center;justify-content:center;gap:2rem;padding:1rem 0;}
+  .donut-legend{display:flex;flex-direction:column;gap:.85rem;}
+  .legend-row{display:flex;align-items:center;gap:.65rem;}
+  .legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+  .legend-label{font-size:.82rem;font-weight:700;color:#1a1a2e;}
+  .legend-sub{font-size:.7rem;color:#6c757d;}
+
+  /* Empty state */
+  .empty-state{text-align:center;padding:3rem 1rem;color:#adb5bd;}
+  .empty-state i{font-size:2.5rem;display:block;margin-bottom:.75rem;}
+  .empty-state p{font-size:.85rem;margin:0;}
+
+  /* Decay legend */
+  .decay-legend{display:flex;gap:1.25rem;margin-top:.75rem;flex-wrap:wrap;}
+  .decay-legend-item{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:#6c757d;}
+  .decay-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+  @media(max-width:900px){.sidebar{display:none;}.charts-grid{grid-template-columns:1fr;}.chart-card.full{grid-column:auto;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Student List</a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item active"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer"><a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Retention Charts</div>
+    <div class="page-subtitle">Visualise retention probability per student per topic.</div>
+
+    {% if student_analytics %}
+
+    <!-- Course filter -->
+    <div class="filter-bar">
+      <div>
+        <span class="filter-label">Filter by Course</span>
+        <select id="filterCourse" onchange="filterByCourse(this.value)">
+          <option value="">All Courses</option>
+          {% for course in courses %}
+          <option value="{{ course.pk }}">{{ course.code }} — {{ course.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <span class="filter-label">Filter by Status</span>
+        <select id="filterStatus" onchange="filterByStatus(this.value)">
+          <option value="">All Students</option>
+          <option value="good">On Track (≥ 75%)</option>
+          <option value="warning">At Risk (50–74%)</option>
+          <option value="critical">Critical (&lt; 50%)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Student selector chips -->
+    <div class="section-label">Select Student to View Detail</div>
+    <div class="student-chips" id="studentChips">
+      {% for summary in student_analytics %}
+      <div class="student-chip {% if forloop.first %}active{% endif %}"
+           data-index="{{ forloop.counter0 }}"
+           data-course="{{ summary.course.pk }}"
+           data-status="{{ summary.avg_retention_status|default:'good' }}"
+           onclick="selectStudent(this, {{ forloop.counter0 }})">
+        <div class="chip-avatar">
+          {{ summary.student.first_name|first|upper }}{{ summary.student.last_name|first|upper }}
+        </div>
+        {{ summary.student.get_full_name|default:summary.student.email }}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Per-student detail panels (one shown at a time) -->
+    {% for summary in student_analytics %}
+    <div class="student-panel {% if not forloop.first %}d-none{% endif %}" id="panel-{{ forloop.counter0 }}">
+      <div class="charts-grid">
+
+        <!-- Retention by topic heatmap -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Retention by Topic</div>
+              <div class="chart-subtitle">
+                {{ summary.student.get_full_name|default:summary.student.email }} · {{ summary.course.code }} {{ summary.course.title }}
+              </div>
+            </div>
+            <span class="risk-badge
+              {% if summary.avg_retention >= 75 %}badge-good
+              {% elif summary.avg_retention >= 50 %}badge-warning
+              {% else %}badge-critical{% endif %}">
+              {% if summary.avg_retention >= 75 %}On Track
+              {% elif summary.avg_retention >= 50 %}At Risk
+              {% else %}Critical{% endif %}
+            </span>
+          </div>
+
+          <div class="heatmap">
+            {% for metric in summary.topic_metrics %}
+            {% with pct=metric.retention_percent %}
+            <div class="heatmap-row">
+              <div class="heatmap-label" title="{{ metric.topic.title }}">
+                {{ metric.topic.order_index }}. {{ metric.topic.title }}
+              </div>
+              <div class="heatmap-bar-wrap">
+                <div class="heatmap-bar {% if pct >= 75 %}bar-high{% elif pct >= 50 %}bar-mid{% else %}bar-low{% endif %}"
+                     style="width:{{ pct }}%">
+                  {% if pct >= 20 %}{{ pct }}%{% endif %}
+                </div>
+              </div>
+              <div class="heatmap-pct">{{ pct }}%</div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+            {% if not summary.topic_metrics %}
+            <div class="empty-state">
+              <i class="bi bi-bar-chart"></i>
+              <p>No retention data yet for this student.</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Decay curve — SVG drawn from real metric values -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Retention Decay Overview</div>
+              <div class="chart-subtitle">
+                {{ summary.course.code }} · Overall avg {{ summary.avg_retention }}%
+              </div>
+            </div>
+          </div>
+
+          {% if summary.topic_metrics %}
+          <div style="display:flex;flex-direction:column;gap:.4rem;margin:.5rem 0;">
+            {% for metric in summary.topic_metrics %}
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <div style="width:24px;font-size:.68rem;color:#adb5bd;text-align:right;flex-shrink:0;">T{{ metric.topic.order_index }}</div>
+              <div style="flex:1;height:18px;background:#e9ecef;border-radius:6px;overflow:hidden;position:relative;">
+                <div style="height:100%;width:{{ metric.retention_percent }}%;border-radius:6px;background:{% if metric.retention_percent >= 75 %}linear-gradient(90deg,#198754,#34d399){% elif metric.retention_percent >= 50 %}linear-gradient(90deg,#fd7e14,#fbbf24){% else %}linear-gradient(90deg,#dc3545,#f87171){% endif %};"></div>
+                <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;padding-left:.4rem;">
+                  <span style="font-size:.65rem;font-weight:700;color:#fff;">{{ metric.retention_percent }}%</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div style="display:flex;gap:.75rem;margin-top:.5rem;font-size:.68rem;color:#6c757d;flex-wrap:wrap;">
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#198754;margin-right:.2rem;"></span>&ge;75% on track</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fd7e14;margin-right:.2rem;"></span>50-74% at risk</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc3545;margin-right:.2rem;"></span>&lt;50% critical</span>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="bi bi-graph-up"></i>
+            <p>No topic metrics yet.</p>
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Class aggregate heatmap — all courses, all students -->
+    {% if courses %}
+    <div class="charts-grid" style="margin-top:0;">
+
+      {% for course in courses %}
+      {% with enrollments=course.enrollments.all %}
+      {% if enrollments %}
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Class Aggregate — {{ course.code }}</div>
+            <div class="chart-subtitle">{{ course.title }} · {{ enrollments|length }} enrolled</div>
+          </div>
+        </div>
+        <div class="heatmap">
+          {% for topic in course.topics.all %}
+          {% with avg=topic.studentmetric_set.all %}
+          <div class="heatmap-row">
+            <div class="heatmap-label" title="{{ topic.title }}">{{ topic.order_index }}. {{ topic.title }}</div>
+            <div class="heatmap-bar-wrap">
+              {# We show a placeholder — accurate avg requires annotation in view #}
+              <div class="heatmap-bar bar-mid" style="width:50%">—</div>
+            </div>
+            <div class="heatmap-pct">—</div>
+          </div>
+          {% endwith %}
+          {% empty %}
+          <div class="empty-state"><i class="bi bi-journal"></i><p>No topics yet.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% endfor %}
+
+      <!-- Risk distribution donut -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Student Risk Distribution</div>
+            <div class="chart-subtitle">All courses · {{ total_students }} students tracked</div>
+          </div>
+        </div>
+
+        {% if total_students %}
+        {% with circ=314 %}
+        {% with on_arc=on_track|add:0 at_arc=at_risk|add:0 cr_arc=critical|add:0 %}
+        <div class="donut-wrap">
+          <svg viewBox="0 0 120 120" width="120" height="120" style="flex-shrink:0;">
+            <!-- background -->
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e9ecef" stroke-width="18"/>
+            {% if on_track %}
+            {% widthratio on_track total_students 314 as on_dash %}
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#198754" stroke-width="18"
+              stroke-dasharray="{{ on_dash }} 314"
+              stroke-dashoffset="-78"
+              transform="rotate(-90 60 60)"/>
+            {% endif %}
+            {% if at_risk %}
+            {% widthratio at_risk total_students 314 as at_dash %}
+            {% widthratio on_track total_students 314 as on_used %}
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#fd7e14" stroke-width="18"
+              stroke-dasharray="{{ at_dash }} 314"
+              stroke-dashoffset="-{{ on_used|add:78 }}"
+              transform="rotate(-90 60 60)"/>
+            {% endif %}
+            {% if critical %}
+            {% widthratio critical total_students 314 as cr_dash %}
+            {% widthratio on_track|add:at_risk total_students 314 as prev_used %}
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#dc3545" stroke-width="18"
+              stroke-dasharray="{{ cr_dash }} 314"
+              stroke-dashoffset="-{{ prev_used|add:78 }}"
+              transform="rotate(-90 60 60)"/>
+            {% endif %}
+            <text x="60" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#1a1a2e">{{ total_students }}</text>
+            <text x="60" y="70" text-anchor="middle" font-size="9" fill="#6c757d">students</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-row">
+              <div class="legend-dot" style="background:#198754;"></div>
+              <div>
+                <div class="legend-label">On Track — {{ on_track }}</div>
+                <div class="legend-sub">Retention ≥ 75%</div>
+              </div>
+            </div>
+            <div class="legend-row">
+              <div class="legend-dot" style="background:#fd7e14;"></div>
+              <div>
+                <div class="legend-label">At Risk — {{ at_risk }}</div>
+                <div class="legend-sub">Retention 50–74%</div>
+              </div>
+            </div>
+            <div class="legend-row">
+              <div class="legend-dot" style="background:#dc3545;"></div>
+              <div>
+                <div class="legend-label">Critical — {{ critical }}</div>
+                <div class="legend-sub">Retention &lt; 50%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endwith %}
+        {% endwith %}
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-pie-chart"></i>
+          <p>No retention data recorded yet.</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No data at all -->
+    <div class="chart-card" style="margin-top:0;">
+      <div class="empty-state">
+        <i class="bi bi-graph-up-arrow"></i>
+        <p>No retention data yet.<br>Data appears once students complete quizzes and study sessions are recorded.</p>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ── Student chip selection ──
+  function selectStudent(chip, idx) {
+    document.querySelectorAll('.student-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.querySelectorAll('.student-panel').forEach(p => p.classList.add('d-none'));
+    const panel = document.getElementById('panel-' + idx);
+    if (panel) panel.classList.remove('d-none');
+  }
+
+  // ── Course filter ──
+  function filterByCourse(courseId) {
+    const chips = document.querySelectorAll('.student-chip');
+    chips.forEach(chip => {
+      if (!courseId || chip.dataset.course === courseId) {
+        chip.style.display = '';
+      } else {
+        chip.style.display = 'none';
+        if (chip.classList.contains('active')) {
+          chip.classList.remove('active');
+        }
+      }
+    });
+    // Auto-select first visible
+    const first = [...chips].find(c => c.style.display !== 'none');
+    if (first) selectStudent(first, first.dataset.index);
+  }
+
+  // ── Status filter ──
+  function filterByStatus(status) {
+    const chips = document.querySelectorAll('.student-chip');
+    chips.forEach(chip => {
+      if (!status || chip.dataset.status === status) {
+        chip.style.display = '';
+      } else {
+        chip.style.display = 'none';
+        if (chip.classList.contains('active')) chip.classList.remove('active');
+      }
+    });
+    const first = [...chips].find(c => c.style.display !== 'none');
+    if (first) selectStudent(first, first.dataset.index);
+  }
+</script>
+{% endblock %}

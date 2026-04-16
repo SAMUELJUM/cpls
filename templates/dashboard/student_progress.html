@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if filter_type == 'quiz' %}Quiz History{% elif filter_type == 'exam' %}My Exams{% else %}My Progress{% endif %} - CPLS
+{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .cpls-sidebar{width:255px;flex-shrink:0;background:#1a1a2e;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .cpls-sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.07);}
+  .cpls-avatar{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .cpls-sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .cpls-role-badge{display:inline-block;margin-top:.35rem;background:rgba(13,110,253,.25);border-radius:50px;padding:.15rem .65rem;font-size:.68rem;font-weight:600;color:#6ea8fe;text-transform:uppercase;letter-spacing:.06em;}
+  .cpls-sidebar-nav{padding:1rem 0;flex:1;}
+  .cpls-nav-section{padding:.35rem 1.5rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.25);}
+  .cpls-nav-link{display:flex !important;align-items:center;gap:.75rem;padding:.6rem 1.5rem !important;font-size:.855rem !important;font-weight:500 !important;color:rgba(255,255,255,.6) !important;text-decoration:none !important;border-left:3px solid transparent;background:transparent !important;transition:all .2s;}
+  .cpls-nav-link:hover,.cpls-nav-link.active{background:rgba(255,255,255,.06) !important;color:#fff !important;border-left-color:#0d6efd;}
+  .cpls-nav-link i{font-size:.95rem;width:18px;text-align:center;}
+  .cpls-sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+  .cpls-sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.4);text-decoration:none;}
+  .cpls-sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem;}
+  .stat-card{background:#fff;border-radius:14px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,.05);text-align:center;}
+  .stat-card .num{font-size:2rem;font-weight:800;color:#0d6efd;letter-spacing:-.04em;line-height:1;}
+  .stat-card .lbl{font-size:.72rem;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-top:.3rem;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+  .chart-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .chart-card-title{font-size:.95rem;font-weight:800;color:#1a1a2e;margin-bottom:1.25rem;display:flex;align-items:center;gap:.4rem;}
+  .chart-card-title i{color:#0d6efd;}
+  .ret-list{display:flex;flex-direction:column;gap:.55rem;}
+  .ret-row{display:flex;align-items:center;gap:.75rem;}
+  .ret-label{font-size:.72rem;color:#495057;width:130px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ret-bg{flex:1;height:20px;background:#f0f0f0;border-radius:6px;overflow:hidden;}
+  .ret-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:.5rem;font-size:.65rem;font-weight:700;color:#fff;min-width:28px;}
+  .fg{background:linear-gradient(90deg,#198754,#34d399);}
+  .fo{background:linear-gradient(90deg,#fd7e14,#fbbf24);}
+  .fr{background:linear-gradient(90deg,#dc3545,#f87171);}
+  .ret-pct{font-size:.75rem;font-weight:700;width:35px;text-align:right;}
+  .ret-pct.g{color:#198754;} .ret-pct.o{color:#fd7e14;} .ret-pct.r{color:#dc3545;}
+  .table-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .table-card-title{font-size:.95rem;font-weight:800;color:#1a1a2e;margin-bottom:1.25rem;}
+  table.qt{width:100%;border-collapse:collapse;}
+  table.qt th{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6c757d;padding:.5rem .75rem;border-bottom:1.5px solid #e9ecef;text-align:left;}
+  table.qt td{padding:.7rem .75rem;font-size:.855rem;color:#1a1a2e;border-bottom:1px solid #f3f4f6;}
+  table.qt tr:last-child td{border-bottom:none;}
+  table.qt tr:hover td{background:#f8f9ff;}
+  .score-pill{display:inline-block;padding:.18rem .6rem;border-radius:50px;font-size:.72rem;font-weight:700;}
+  .sp-pass{background:#d1f0e0;color:#0a5c35;}
+  .sp-fail{background:#f8d7da;color:#842029;}
+  .empty-state{padding:3rem;text-align:center;color:#adb5bd;}
+  .empty-state i{font-size:2rem;display:block;margin-bottom:.75rem;}
+  .empty-state p{font-size:.85rem;margin:0;}
+  @media(max-width:1024px){.two-col,.stat-row{grid-template-columns:1fr 1fr;}}
+  @media(max-width:768px){.cpls-sidebar{display:none;}.stat-row,.two-col{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="cpls-sidebar">
+    <div class="cpls-sidebar-header">
+      <div class="cpls-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="cpls-sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="cpls-role-badge">Student</span>
+    </div>
+    <nav class="cpls-sidebar-nav">
+      <div class="cpls-nav-section">Learning</div>
+      <a href="{% url 'dashboard:student_home' %}" class="cpls-nav-link"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+      <a href="{% url 'dashboard:my_courses' %}" class="cpls-nav-link"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:browse_courses' %}" class="cpls-nav-link"><i class="bi bi-search"></i> Browse Courses</a>
+      <div class="cpls-nav-section" style="margin-top:.75rem;">Progress</div>
+      <a href="{% url 'dashboard:my_progress' %}" class="cpls-nav-link {% if not filter_type %}active{% endif %}">
+        <i class="bi bi-graph-up"></i> My Progress
+      </a>
+      <a href="{% url 'dashboard:my_quizzes' %}" class="cpls-nav-link {% if filter_type == 'quiz' %}active{% endif %}">
+        <i class="bi bi-patch-question"></i> Quiz History
+      </a>
+      <a href="{% url 'dashboard:my_exams' %}" class="cpls-nav-link {% if filter_type == 'exam' %}active{% endif %}">
+        <i class="bi bi-file-earmark-check"></i> My Exams
+      </a>
+      <div class="cpls-nav-section" style="margin-top:.75rem;">Alerts</div>
+      <a href="{% url 'dashboard:notifications' %}" class="cpls-nav-link">
+        <i class="bi bi-bell"></i> Notifications
+      </a>
+    </nav>
+    <div class="cpls-sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">
+      {% if filter_type == 'quiz' %}Quiz History
+      {% elif filter_type == 'exam' %}My Exams
+      {% else %}My Learning Progress{% endif %}
+    </div>
+    <div class="page-subtitle">
+      {% if filter_type == 'quiz' %}All your quiz attempts across every topic.
+      {% elif filter_type == 'exam' %}All your end-of-course exam attempts.
+      {% else %}Your retention scores and attempt history.{% endif %}
+    </div>
+
+    {% if not filter_type %}
+    <!-- Summary stats — only on My Progress -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="num">{{ avg_retention }}%</div>
+        <div class="lbl">Avg Retention</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#198754;">{{ metrics|length }}</div>
+        <div class="lbl">Topics Tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#fd7e14;">
+          {% with at_risk=0 %}
+          {% for m in metrics %}{% if m.retention_status == 'warning' %}{% with at_risk=at_risk|add:1 %}{% endwith %}{% endif %}{% endfor %}
+          {{ metrics|length }}
+          {% endwith %}
+        </div>
+        <div class="lbl">At Risk</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#dc3545;">
+          {% for m in metrics %}{% if m.retention_status == 'critical' %}⚠{% endif %}{% endfor %}
+        </div>
+        <div class="lbl">Critical</div>
+      </div>
+    </div>
+
+    <!-- Retention bars + trend -->
+    {% if metrics %}
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-card-title"><i class="bi bi-bar-chart-line"></i> Retention by Topic</div>
+        <div class="ret-list">
+          {% for m in metrics %}
+          <div class="ret-row">
+            <div class="ret-label" title="{{ m.topic.title }}">{{ m.topic.title }}</div>
+            <div class="ret-bg">
+              <div class="ret-fill {% if m.retention_status == 'good' %}fg{% elif m.retention_status == 'warning' %}fo{% else %}fr{% endif %}"
+                   style="width:{{ m.retention_percent }}%">
+                {{ m.retention_percent }}%
+              </div>
+            </div>
+            <div class="ret-pct {% if m.retention_status == 'good' %}g{% elif m.retention_status == 'warning' %}o{% else %}r{% endif %}">
+              {{ m.retention_percent }}%
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:1rem;">
+          <div style="display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:#6c757d;"><div style="width:10px;height:10px;background:#198754;border-radius:2px;"></div>≥75%</div>
+          <div style="display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:#6c757d;"><div style="width:10px;height:10px;background:#fd7e14;border-radius:2px;"></div>50–74%</div>
+          <div style="display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:#6c757d;"><div style="width:10px;height:10px;background:#dc3545;border-radius:2px;"></div>&lt;50%</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-title"><i class="bi bi-info-circle"></i> About Retention Scores</div>
+        <p style="font-size:.85rem;color:#6c757d;line-height:1.7;margin:0;">
+          Retention scores are calculated using the Ebbinghaus forgetting curve model.
+          Your score decays over time based on how long ago you studied and how well you performed in quizzes.
+        </p>
+        <div style="margin-top:1.25rem;background:#f0f4f8;border-radius:10px;padding:1rem;">
+          <div style="font-size:.75rem;font-weight:700;color:#1a1a2e;margin-bottom:.5rem;">Score bands</div>
+          <div style="font-size:.78rem;color:#495057;line-height:1.8;">
+            <span style="color:#198754;font-weight:700;">≥ 75%</span> — Good retention, no action needed<br>
+            <span style="color:#fd7e14;font-weight:700;">50–74%</span> — Decaying, consider reviewing soon<br>
+            <span style="color:#dc3545;font-weight:700;">&lt; 50%</span> — Critical, review immediately
+          </div>
+        </div>
+        <div style="margin-top:1rem;background:#fff3cd;border-radius:10px;padding:.85rem 1rem;font-size:.78rem;color:#856404;">
+          <i class="bi bi-lightbulb me-1"></i>
+          Taking quizzes regularly refreshes your retention score and slows decay.
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div style="background:#fff;border-radius:14px;padding:2.5rem;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;">
+      <i class="bi bi-graph-up" style="font-size:2rem;color:#dee2e6;display:block;margin-bottom:.75rem;"></i>
+      <p style="font-size:.9rem;font-weight:600;color:#6c757d;margin-bottom:.25rem;">No retention data yet</p>
+      <p style="font-size:.82rem;color:#adb5bd;margin:0;">Complete quizzes to start tracking your retention scores.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- Attempt history table -->
+    <div class="table-card">
+      <div class="table-card-title">
+        {% if filter_type == 'quiz' %}Quiz Attempts
+        {% elif filter_type == 'exam' %}Exam Attempts
+        {% else %}Attempt History{% endif %}
+      </div>
+      <table class="qt">
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>{% if filter_type == 'exam' %}Exam{% else %}Topic{% endif %}</th>
+            <th>Score</th>
+            <th>Result</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for attempt in quiz_history %}
+          <tr>
+            {% if filter_type == 'exam' %}
+              <td style="color:#6c757d;font-size:.8rem;">{{ attempt.exam.course.code }}</td>
+              <td>{{ attempt.exam.course.title }}</td>
+            {% else %}
+              <td style="color:#6c757d;font-size:.8rem;">{{ attempt.quiz.topic.course.code }}</td>
+              <td>{{ attempt.quiz.topic.title }}</td>
+            {% endif %}
+            <td><strong>{{ attempt.score|floatformat:0 }}%</strong></td>
+            <td>
+              <span class="score-pill {% if attempt.passed %}sp-pass{% else %}sp-fail{% endif %}">
+                {% if attempt.passed %}Passed{% else %}Failed{% endif %}
+              </span>
+            </td>
+            <td style="color:#6c757d;font-size:.8rem;">{{ attempt.started_at|date:"j M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="bi bi-{% if filter_type == 'exam' %}file-earmark-check{% else %}patch-question{% endif %}"></i>
+                <p>No {% if filter_type == 'exam' %}exam{% elif filter_type == 'quiz' %}quiz{% else %}{% endif %} attempts yet.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

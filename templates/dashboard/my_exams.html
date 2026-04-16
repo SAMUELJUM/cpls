@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}My Exams - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-top:.15rem;margin-bottom:2rem;}
+
+  .exam-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.25rem;overflow:hidden;border-left:4px solid #dee2e6;transition:border-color .2s;}
+  .exam-card.passed{border-left-color:#198754;}
+  .exam-card.failed{border-left-color:#dc3545;}
+  .exam-card.locked{border-left-color:#adb5bd;}
+  .exam-card.ready{border-left-color:#0d6efd;}
+
+  .exam-card-body{padding:1.5rem;}
+  .exam-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;}
+  .exam-course-badge{font-size:.72rem;font-weight:700;background:#e7f0ff;color:#0d6efd;border-radius:8px;padding:.25rem .65rem;text-transform:uppercase;letter-spacing:.06em;display:inline-block;margin-bottom:.5rem;}
+  .exam-title{font-size:1.05rem;font-weight:800;color:#1a1a2e;}
+  .exam-meta{display:flex;gap:1.25rem;margin-top:.65rem;flex-wrap:wrap;}
+  .exam-meta-item{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#6c757d;}
+  .exam-meta-item i{font-size:.9rem;}
+
+  .status-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .85rem;border-radius:50px;font-size:.75rem;font-weight:700;}
+  .sp-passed{background:#d1f0e0;color:#0a5c35;}
+  .sp-failed{background:#f8d7da;color:#842029;}
+  .sp-ready{background:#cfe2ff;color:#084298;}
+  .sp-locked{background:#e9ecef;color:#6c757d;}
+
+  .progress-bar-wrap{height:6px;background:#e9ecef;border-radius:3px;margin-top:1rem;overflow:hidden;}
+  .progress-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#0d6efd,#6ea8fe);transition:width .6s ease;}
+
+  .exam-card-footer{padding:.85rem 1.5rem;background:#fafbfc;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;}
+  .best-score{font-size:.82rem;color:#6c757d;}
+  .best-score strong{color:#1a1a2e;font-weight:700;}
+
+  .btn-exam{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.25rem;border-radius:10px;font-size:.85rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:all .2s;border:none;cursor:pointer;}
+  .btn-start{background:#0d6efd;color:#fff;box-shadow:0 3px 10px rgba(13,110,253,.25);}
+  .btn-start:hover{background:#0b5ed7;color:#fff;transform:translateY(-1px);}
+  .btn-retry{background:#fff;color:#0d6efd;border:1.5px solid #0d6efd;}
+  .btn-retry:hover{background:#e7f0ff;}
+  .btn-locked{background:#e9ecef;color:#adb5bd;cursor:not-allowed;}
+
+  .empty-state{text-align:center;padding:4rem 2rem;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .empty-state i{font-size:2.5rem;color:#dee2e6;display:block;margin-bottom:1rem;}
+  .empty-state h6{font-size:1rem;font-weight:700;color:#6c757d;margin-bottom:.4rem;}
+  .empty-state p{font-size:.85rem;color:#adb5bd;}
+
+  @media(max-width:768px){.sidebar{display:none;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Student</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:student_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a href="{% url 'dashboard:my_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:browse_courses' %}" class="nav-link-item"><i class="bi bi-compass"></i> Browse Courses</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Progress</div>
+      <a href="{% url 'dashboard:my_progress' %}" class="nav-link-item"><i class="bi bi-graph-up"></i> My Progress</a>
+      <a href="{% url 'dashboard:my_quizzes' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> My Quizzes</a>
+      <a href="{% url 'dashboard:my_exams' %}" class="nav-link-item active"><i class="bi bi-file-earmark-check"></i> My Exams</a>
+      <a href="{% url 'dashboard:notifications' %}" class="nav-link-item"><i class="bi bi-bell"></i> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">My Exams</div>
+    <div class="page-subtitle">Final exams for your enrolled courses. Complete all topics to unlock.</div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius:10px;margin-bottom:1rem;">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if exam_data %}
+    {% for item in exam_data %}
+    <div class="exam-card {% if item.passed %}passed{% elif item.attempt_count and not item.passed %}failed{% elif item.all_topics_done %}ready{% else %}locked{% endif %}">
+      <div class="exam-card-body">
+        <div class="exam-top">
+          <div>
+            <div class="exam-course-badge">{{ item.course.code }}</div>
+            <div class="exam-title">{{ item.course.title }} — Final Exam</div>
+            <div class="exam-meta">
+              <span class="exam-meta-item"><i class="bi bi-clock"></i> {{ item.exam.time_limit|floatformat:0 }} sec ({{ item.exam.time_limit|divisibleby:60 }} min)</span>
+              <span class="exam-meta-item"><i class="bi bi-check2-circle"></i> Pass: {{ item.exam.pass_threshold }}%</span>
+              <span class="exam-meta-item"><i class="bi bi-list-ol"></i> {{ item.exam.questions.count }} question{{ item.exam.questions.count|pluralize }}</span>
+              <span class="exam-meta-item"><i class="bi bi-arrow-repeat"></i> {{ item.attempt_count }} attempt{{ item.attempt_count|pluralize }}</span>
+            </div>
+          </div>
+          <div>
+            {% if item.passed %}
+            <span class="status-pill sp-passed"><i class="bi bi-patch-check-fill"></i> Passed</span>
+            {% elif item.attempt_count and not item.passed %}
+            <span class="status-pill sp-failed"><i class="bi bi-x-circle"></i> Not Passed Yet</span>
+            {% elif item.all_topics_done %}
+            <span class="status-pill sp-ready"><i class="bi bi-unlock"></i> Ready</span>
+            {% else %}
+            <span class="status-pill sp-locked"><i class="bi bi-lock"></i> Locked</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if not item.all_topics_done %}
+        <div style="margin-top:1rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#6c757d;margin-bottom:.35rem;">
+            <span>Topic progress</span>
+            <span>{{ item.completed_topics }}/{{ item.total_topics }} completed</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:{% if item.total_topics %}{% widthratio item.completed_topics item.total_topics 100 %}{% else %}0{% endif %}%;"></div>
+          </div>
+          <div style="font-size:.75rem;color:#adb5bd;margin-top:.4rem;">
+            Complete all {{ item.total_topics }} topic{{ item.total_topics|pluralize }} to unlock this exam.
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="exam-card-footer">
+        <div class="best-score">
+          {% if item.best %}
+          Best score: <strong>{{ item.best.score }}%</strong> ·
+          Last attempt: <strong>{{ item.last.attempted_at|date:"j M Y" }}</strong>
+          {% else %}
+          No attempts yet.
+          {% endif %}
+        </div>
+        {% if item.all_topics_done %}
+          {% if item.passed %}
+          <a href="{% url 'dashboard:take_exam' item.course.pk %}" class="btn-exam btn-retry">
+            <i class="bi bi-arrow-repeat"></i> Retake
+          </a>
+          {% else %}
+          <a href="{% url 'dashboard:take_exam' item.course.pk %}" class="btn-exam btn-start">
+            {% if item.attempt_count %}<i class="bi bi-arrow-repeat"></i> Try Again
+            {% else %}<i class="bi bi-play-fill"></i> Start Exam{% endif %}
+          </a>
+          {% endif %}
+        {% else %}
+        <span class="btn-exam btn-locked"><i class="bi bi-lock"></i> Locked</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-file-earmark-check"></i>
+      <h6>No exams available</h6>
+      <p>Enrol in a course and complete its topics to unlock final exams.</p>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

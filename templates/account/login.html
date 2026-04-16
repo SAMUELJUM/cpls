@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Login - CPLS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-section {
+        min-height: calc(100vh - 66px);
+        display: flex;
+        align-items: center;
+        padding: 3rem 0;
+    }
+    .auth-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 40px rgba(13, 110, 253, 0.10), 0 2px 12px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+    .auth-card-left {
+        background: linear-gradient(145deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 520px;
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-card-left::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+    .auth-card-left::after {
+        content: '';
+        position: absolute;
+        bottom: -80px; left: -40px;
+        width: 280px; height: 280px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .auth-card-left .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(8px);
+        border-radius: 50px;
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #fff;
+        width: fit-content;
+        z-index: 1;
+        position: relative;
+    }
+    .auth-card-left .panel-heading {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        z-index: 1;
+        position: relative;
+    }
+    .auth-card-left .panel-heading span { color: #a8d8ff; }
+    .auth-card-left .panel-desc {
+        color: rgba(255,255,255,0.75);
+        font-size: 0.9rem;
+        line-height: 1.65;
+        z-index: 1;
+        position: relative;
+        margin-top: 1rem;
+    }
+    .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        z-index: 1;
+        position: relative;
+    }
+    .stat-box {
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        backdrop-filter: blur(8px);
+    }
+    .stat-box .stat-num {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1;
+    }
+    .stat-box .stat-lbl {
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.65);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 0.2rem;
+    }
+    .auth-card-right {
+        background: #fff;
+        padding: 3rem 2.5rem;
+    }
+    .auth-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #1a1a2e;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.3rem;
+    }
+    .auth-subtitle {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+    }
+    .auth-subtitle a { color: #0d6efd; font-weight: 600; text-decoration: none; }
+    .auth-subtitle a:hover { text-decoration: underline; }
+    .form-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #495057;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.4rem;
+    }
+    .form-control {
+        border: 1.5px solid #dee2e6;
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+    }
+    .input-group .form-control { border-right: none; border-radius: 10px 0 0 10px; }
+    .input-group .btn-outline-secondary {
+        border: 1.5px solid #dee2e6;
+        border-left: none;
+        border-radius: 0 10px 10px 0;
+        color: #6c757d;
+        background: #fff;
+    }
+    .input-group .btn-outline-secondary:hover { background: #f8f9fa; }
+    .btn-login {
+        background: #0d6efd;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        width: 100%;
+        transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+    }
+    .btn-login:hover {
+        background: #0b5ed7;
+        box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+        transform: translateY(-1px);
+    }
+    .btn-login:active { transform: translateY(0); }
+    .divider-text {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: #adb5bd;
+        font-size: 0.8rem;
+        margin: 1.25rem 0;
+    }
+    .divider-text::before, .divider-text::after {
+        content: ''; flex: 1; height: 1px; background: #e9ecef;
+    }
+    .non-field-errors {
+        background: #fff3f3;
+        border: 1px solid #f5c6cb;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.875rem;
+        color: #842029;
+    }
+    .field-error { font-size: 0.8rem; color: #dc3545; margin-top: 0.25rem; }
+    .forgot-link { font-size: 0.85rem; color: #6c757d; text-decoration: none; }
+    .forgot-link:hover { color: #0d6efd; }
+
+    /* ── Back to home ── */
+    .back-to-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: #6c757d;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        margin-bottom: 1.25rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 8px;
+        border: 1.5px solid #e9ecef;
+        background: #fff;
+        transition: all 0.2s;
+        width: fit-content;
+    }
+    .back-to-home:hover {
+        border-color: #0d6efd;
+        color: #0d6efd;
+        background: #f0f6ff;
+    }
+
+    @media (max-width: 768px) {
+        .auth-card-left { display: none; }
+        .auth-card-right { padding: 2rem 1.5rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10">
+
+                <a href="{% url 'home' %}" class="back-to-home">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                </a>
+
+                <div class="card auth-card">
+                    <div class="row g-0">
+
+                        <!-- Left decorative panel -->
+                        <div class="col-md-5 auth-card-left">
+                            <div>
+                                <div class="brand-badge">
+                                    <i class="bi bi-mortarboard-fill"></i> CPLS Platform
+                                </div>
+                                <h2 class="panel-heading mt-3">
+                                    Your learning,<br><span>predicted.</span>
+                                </h2>
+                                <p class="panel-desc">
+                                    Sign in to access your personalised learning dashboard, smart reminders, and predictive analytics.
+                                </p>
+                            </div>
+                            <div class="stat-grid">
+                                <div class="stat-box">
+                                    <div class="stat-num">94%</div>
+                                    <div class="stat-lbl">Retention rate</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-num">3×</div>
+                                    <div class="stat-lbl">Faster mastery</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-num">12k+</div>
+                                    <div class="stat-lbl">Active learners</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-num">98%</div>
+                                    <div class="stat-lbl">Satisfaction</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right form panel -->
+                        <div class="col-md-7 auth-card-right">
+                            <h2 class="auth-title">Welcome back</h2>
+                            <p class="auth-subtitle">
+                                Don't have an account? <a href="{% url 'account_signup' %}">Register for free</a>
+                            </p>
+
+                            {% if form.non_field_errors %}
+                            <div class="non-field-errors">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <form method="POST" action="{% url 'account_login' %}">
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="id_login">Email address</label>
+                                    <div class="input-group">
+                                        <input
+                                            type="email"
+                                            class="form-control {% if form.login.errors %}is-invalid{% endif %}"
+                                            name="login"
+                                            id="id_login"
+                                            placeholder="you@university.edu"
+                                            value="{{ form.login.value|default:'' }}"
+                                            autocomplete="email"
+                                            autofocus
+                                        >
+                                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    </div>
+                                    {% if form.login.errors %}
+                                    <div class="field-error">{{ form.login.errors|join:", " }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="id_password">Password</label>
+                                    <div class="input-group">
+                                        <input
+                                            type="password"
+                                            class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                            name="password"
+                                            id="id_password"
+                                            placeholder="••••••••"
+                                            autocomplete="current-password"
+                                        >
+                                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                            <i class="bi bi-eye" id="toggleIcon"></i>
+                                        </button>
+                                    </div>
+                                    {% if form.password.errors %}
+                                    <div class="field-error">{{ form.password.errors|join:", " }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="remember" id="id_remember">
+                                        <label class="form-check-label text-muted small" for="id_remember">Remember me</label>
+                                    </div>
+                                    <a href="{% url 'account_reset_password' %}" class="forgot-link">Forgot password?</a>
+                                </div>
+
+                                {% if redirect_field_value %}
+                                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                                {% endif %}
+
+                                <button type="submit" class="btn-login">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                                </button>
+
+                                <div class="divider-text">or</div>
+
+                                <div class="text-center">
+                                    <span class="text-muted small">New to CPLS? </span>
+                                    <a href="{% url 'account_signup' %}" class="small fw-semibold text-primary text-decoration-none">
+                                        Create your account →
+                                    </a>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center text-muted small mt-3">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Your data is encrypted and secure. We never share your information.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('id_password');
+    const toggleIcon = document.getElementById('toggleIcon');
+    togglePassword.addEventListener('click', () => {
+        const isPassword = passwordField.type === 'password';
+        passwordField.type = isPassword ? 'text' : 'password';
+        toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+</script>
+{% endblock %}

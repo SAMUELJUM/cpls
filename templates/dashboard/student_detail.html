@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}{{ student.get_full_name }} - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;max-width:1000px;}
+  .back-link{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:#6c757d;text-decoration:none;margin-bottom:1.5rem;transition:color .2s;}
+  .back-link:hover{color:#0d6efd;}
+
+  /* Student hero card */
+  .student-hero{background:#fff;border-radius:16px;padding:1.75rem;box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:1.5rem;}
+  .hero-avatar{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#fff;flex-shrink:0;}
+  .hero-info{flex:1;}
+  .hero-name{font-size:1.25rem;font-weight:800;color:#1a1a2e;letter-spacing:-.02em;}
+  .hero-email{font-size:.85rem;color:#6c757d;margin-top:.15rem;}
+  .hero-meta{display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;}
+  .hero-meta-item{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#6c757d;}
+  .hero-meta-item i{color:#0d6efd;font-size:.9rem;}
+  .hero-stats{display:flex;gap:1.25rem;flex-shrink:0;}
+  .hero-stat{text-align:center;background:#f0f4f8;border-radius:12px;padding:.75rem 1.25rem;}
+  .hero-stat-num{font-size:1.4rem;font-weight:800;color:#0d6efd;line-height:1;}
+  .hero-stat-lbl{font-size:.65rem;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-top:.2rem;}
+
+  /* Course section */
+  .course-section{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.05);overflow:hidden;margin-bottom:1.5rem;}
+  .course-section-header{padding:1.25rem 1.5rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+  .course-section-title{display:flex;align-items:center;gap:.75rem;}
+  .course-code-badge{background:#e7f0ff;color:#0d6efd;border-radius:8px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+  .course-section-name{font-size:.95rem;font-weight:700;color:#1a1a2e;}
+  .course-section-meta{display:flex;gap:1.25rem;}
+  .cs-meta-item{font-size:.78rem;color:#6c757d;display:flex;align-items:center;gap:.3rem;}
+
+  /* Retention bars */
+  .topic-retention-list{padding:1rem 1.5rem;display:flex;flex-direction:column;gap:.55rem;}
+  .tr-row{display:flex;align-items:center;gap:.75rem;}
+  .tr-label{font-size:.75rem;color:#495057;width:170px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tr-bar-bg{flex:1;height:22px;background:#f0f0f0;border-radius:6px;overflow:hidden;}
+  .tr-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:.5rem;font-size:.65rem;font-weight:700;color:#fff;min-width:28px;transition:width .4s ease;}
+  .fill-good{background:linear-gradient(90deg,#198754,#34d399);}
+  .fill-warn{background:linear-gradient(90deg,#fd7e14,#fbbf24);}
+  .fill-crit{background:linear-gradient(90deg,#dc3545,#f87171);}
+  .tr-pct{font-size:.75rem;font-weight:700;width:38px;text-align:right;flex-shrink:0;}
+  .tr-pct.g{color:#198754;} .tr-pct.o{color:#fd7e14;} .tr-pct.r{color:#dc3545;}
+  .tr-status{width:60px;flex-shrink:0;}
+  .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:.3rem;}
+
+  .no-metrics{padding:1.5rem;font-size:.82rem;color:#adb5bd;text-align:center;}
+
+  /* Progress overview */
+  .progress-overview{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.5rem;background:#f8faff;border-top:1px solid #f0f0f0;}
+  .prog-label{font-size:.78rem;color:#6c757d;flex-shrink:0;}
+  .prog-bar{flex:1;height:8px;background:#e9ecef;border-radius:50px;overflow:hidden;}
+  .prog-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,#0d6efd,#6ea8fe);}
+  .prog-text{font-size:.78rem;font-weight:700;color:#0d6efd;flex-shrink:0;}
+
+  /* Attempts table */
+  .attempts-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+  .attempts-title{font-size:.95rem;font-weight:800;color:#1a1a2e;margin-bottom:1.25rem;}
+  table.at{width:100%;border-collapse:collapse;}
+  table.at th{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6c757d;padding:.5rem .75rem;border-bottom:1.5px solid #e9ecef;text-align:left;}
+  table.at td{padding:.7rem .75rem;font-size:.85rem;color:#1a1a2e;border-bottom:1px solid #f3f4f6;}
+  table.at tr:last-child td{border-bottom:none;}
+  table.at tr:hover td{background:#f8f9ff;}
+  .pill{display:inline-block;padding:.18rem .6rem;border-radius:50px;font-size:.72rem;font-weight:700;}
+  .pill-pass{background:#d1f0e0;color:#0a5c35;}
+  .pill-fail{background:#f8d7da;color:#842029;}
+  .empty-row{text-align:center;padding:2rem;color:#adb5bd;font-size:.85rem;}
+
+  @media(max-width:768px){.sidebar,.hero-stats{display:none;}.dash-main{padding:1.25rem;max-width:100%;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item active">
+        <i class="bi bi-people"></i> Student List
+      </a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+
+    <a href="{% url 'dashboard:student_list' %}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Back to Student List
+    </a>
+
+    <!-- Student hero -->
+    <div class="student-hero">
+      <div class="hero-avatar">
+        {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+      </div>
+      <div class="hero-info">
+        <div class="hero-name">{{ student.get_full_name }}</div>
+        <div class="hero-email">{{ student.email }}</div>
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <i class="bi bi-calendar3"></i>
+            Enrolled {{ course_data.0.enrolled_at|date:"j M Y" }}
+          </div>
+          {% if last_active %}
+          <div class="hero-meta-item">
+            <i class="bi bi-clock"></i>
+            Last active {{ last_active|timesince }} ago
+          </div>
+          {% else %}
+          <div class="hero-meta-item">
+            <i class="bi bi-clock"></i>
+            No quiz activity yet
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">{{ course_data|length }}</div>
+          <div class="hero-stat-lbl">Course{{ course_data|length|pluralize }}</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">{{ total_attempts }}</div>
+          <div class="hero-stat-lbl">Quiz Attempts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-course retention -->
+    {% for item in course_data %}
+    <div class="course-section">
+
+      <!-- Course header -->
+      <div class="course-section-header">
+        <div class="course-section-title">
+          <span class="course-code-badge">{{ item.course.code }}</span>
+          <span class="course-section-name">{{ item.course.title }}</span>
+        </div>
+        <div class="course-section-meta">
+          <div class="cs-meta-item">
+            <i class="bi bi-journal-text"></i>
+            {{ item.topics_done }}/{{ item.total_topics }} topics done
+          </div>
+          <div class="cs-meta-item">
+            <i class="bi bi-graph-up"></i>
+            {% if item.avg_retention > 0 %}
+              Avg retention:
+              <strong style="color:{% if item.avg_retention >= 75 %}#198754{% elif item.avg_retention >= 50 %}#fd7e14{% else %}#dc3545{% endif %}">
+                {{ item.avg_retention }}%
+              </strong>
+            {% else %}
+              No retention data
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic progress bar -->
+      {% if item.total_topics > 0 %}
+      <div class="progress-overview">
+        <span class="prog-label">Topic progress</span>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:{% widthratio item.topics_done item.total_topics 100 %}%"></div>
+        </div>
+        <span class="prog-text">{{ item.topics_done }}/{{ item.total_topics }}</span>
+      </div>
+      {% endif %}
+
+      <!-- Retention by topic -->
+      {% if item.metrics %}
+      <div class="topic-retention-list">
+        {% for m in item.metrics %}
+        <div class="tr-row">
+          <div class="tr-label" title="{{ m.topic.title }}">{{ m.topic.title }}</div>
+          <div class="tr-bar-bg">
+            <div class="tr-bar-fill
+              {% if m.retention_status == 'good' %}fill-good
+              {% elif m.retention_status == 'warning' %}fill-warn
+              {% else %}fill-crit{% endif %}"
+              style="width:{{ m.retention_percent }}%">
+              {{ m.retention_percent }}%
+            </div>
+          </div>
+          <div class="tr-pct {% if m.retention_status == 'good' %}g{% elif m.retention_status == 'warning' %}o{% else %}r{% endif %}">
+            {{ m.retention_percent }}%
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-metrics">
+        No retention data yet — student hasn't completed any quizzes in this course.
+      </div>
+      {% endif %}
+
+    </div>
+    {% empty %}
+    <div style="background:#fff;border-radius:14px;padding:3rem;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;">
+      <i class="bi bi-book" style="font-size:2rem;color:#dee2e6;display:block;margin-bottom:1rem;"></i>
+      <p style="font-size:.875rem;color:#adb5bd;margin:0;">This student is not enrolled in any of your courses.</p>
+    </div>
+    {% endfor %}
+
+    <!-- Recent quiz attempts -->
+    <div class="attempts-card">
+      <div class="attempts-title">Recent Quiz Attempts</div>
+      <table class="at">
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Topic</th>
+            <th>Score</th>
+            <th>Result</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for attempt in attempts %}
+          <tr>
+            <td style="color:#6c757d;font-size:.8rem;">{{ attempt.quiz.topic.course.code }}</td>
+            <td>{{ attempt.quiz.topic.title }}</td>
+            <td><strong>{{ attempt.score|floatformat:0 }}%</strong></td>
+            <td>
+              <span class="pill {% if attempt.passed %}pill-pass{% else %}pill-fail{% endif %}">
+                {% if attempt.passed %}Passed{% else %}Failed{% endif %}
+              </span>
+            </td>
+            <td style="color:#6c757d;font-size:.8rem;">{{ attempt.started_at|date:"j M Y, H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="empty-row">No quiz attempts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

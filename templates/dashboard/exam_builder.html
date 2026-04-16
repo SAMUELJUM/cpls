@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Exam Builder - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .sidebar{width:260px;flex-shrink:0;background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;}
+  .sidebar-role{display:inline-block;margin-top:.3rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.05em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#fff;}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.6);text-decoration:none;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  .dash-main{flex:1;padding:2rem;max-width:900px;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+  .form-card{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;}
+  .form-card-title{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1.5px solid #e9ecef;display:flex;align-items:center;gap:.5rem;}
+  .form-card-title i{color:#1a1a2e;}
+  .form-label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#495057;margin-bottom:.4rem;display:block;}
+  .form-control,.form-select{border:1.5px solid #dee2e6;border-radius:10px;padding:.7rem 1rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s;width:100%;box-sizing:border-box;background:#fff;color:#1a1a2e;}
+  .form-control:focus,.form-select:focus{outline:none;border-color:#1a1a2e;box-shadow:0 0 0 3px rgba(26,26,46,.08);}
+  select.form-select:disabled{background:#f8f9fa;color:#adb5bd;cursor:not-allowed;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .mb-3{margin-bottom:1rem;}
+
+  .q-type-tabs{display:flex;gap:.5rem;}
+  .q-tab{padding:.45rem 1rem;border-radius:8px;border:1.5px solid #dee2e6;font-size:.82rem;font-weight:600;color:#495057;background:#fff;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .q-tab.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+  .q-tab:hover:not(.active){border-color:#1a1a2e;color:#1a1a2e;}
+
+  .question-block{background:#f8f9fa;border:1.5px solid #e9ecef;border-radius:12px;padding:1.5rem;margin-bottom:1rem;}
+  .question-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .question-num{font-size:.8rem;font-weight:700;color:#1a1a2e;text-transform:uppercase;letter-spacing:.06em;}
+  .btn-remove-q{background:none;border:none;color:#adb5bd;cursor:pointer;font-size:.95rem;padding:.25rem;transition:color .2s;}
+  .btn-remove-q:hover{color:#dc3545;}
+  .option-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem;}
+  .option-letter{width:28px;height:28px;border-radius:50%;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#495057;flex-shrink:0;}
+  .option-input{flex:1;border:1.5px solid #dee2e6;border-radius:8px;padding:.45rem .85rem;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s;}
+  .option-input:focus{outline:none;border-color:#1a1a2e;}
+  .correct-radio{accent-color:#198754;width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+  .correct-hint{font-size:.7rem;color:#198754;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.3rem;}
+
+  .btn-add-q{display:flex;align-items:center;gap:.5rem;color:#1a1a2e;background:none;border:1.5px dashed #adb5bd;border-radius:10px;padding:.65rem 1rem;font-size:.82rem;font-weight:600;cursor:pointer;width:100%;justify-content:center;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:1.5rem;}
+  .btn-add-q:hover{background:#f0f0f0;border-color:#1a1a2e;}
+  .btn-submit{background:#1a1a2e;color:#fff;border:none;border-radius:10px;padding:.8rem 2rem;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s,transform .15s;}
+  .btn-submit:hover{background:#0d0d1a;transform:translateY(-1px);}
+  .btn-cancel{background:#fff;color:#495057;border:1.5px solid #dee2e6;border-radius:10px;padding:.8rem 1.5rem;font-size:.95rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:all .2s;}
+  .btn-cancel:hover{border-color:#1a1a2e;color:#1a1a2e;}
+  @media(max-width:768px){.sidebar{display:none;}.form-row,.form-row-3{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="sidebar-role">Lecturer</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+      <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Content</div>
+      <a href="{% url 'dashboard:create_course' %}" class="nav-link-item"><i class="bi bi-plus-circle"></i> New Course</a>
+      <a href="{% url 'dashboard:quiz_builder' %}" class="nav-link-item"><i class="bi bi-patch-question"></i> Quiz Builder</a>
+      <a href="{% url 'dashboard:exam_builder' %}" class="nav-link-item active"><i class="bi bi-file-earmark-check"></i> Exam Builder</a>
+      <a href="{% url 'dashboard:upload_notes' %}" class="nav-link-item"><i class="bi bi-cloud-upload"></i> Upload Notes</a>
+      <div class="nav-section-label" style="margin-top:.75rem;">Students</div>
+      <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Student List</a>
+      <a href="{% url 'dashboard:retention_charts' %}" class="nav-link-item"><i class="bi bi-graph-up-arrow"></i> Retention Charts</a>
+    </nav>
+    <div class="sidebar-footer"><a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Exam Builder</div>
+    <div class="page-subtitle">Create a final exam for a course. One exam per course. Students must complete all topics first.</div>
+
+    <form method="POST" action="{% url 'dashboard:exam_builder' %}" id="examForm">
+      {% csrf_token %}
+
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-sliders"></i> Exam Settings</div>
+
+        <div class="form-row mb-3">
+          <div>
+            <label class="form-label">Course <span style="color:#dc3545;">*</span></label>
+            <select name="course" class="form-select" id="courseSelect" required>
+              <option value="">— Select course —</option>
+              {% for course in courses %}
+              <option value="{{ course.pk }}">{{ course.code }} — {{ course.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Question Type</label>
+            <input type="hidden" name="question_type" id="qTypeInput" value="mcq">
+            <div class="q-type-tabs">
+              <button type="button" class="q-tab active" onclick="setQType('mcq',this)">MCQ</button>
+              <button type="button" class="q-tab" onclick="setQType('short',this)">Short Answer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div>
+            <label class="form-label">Pass Mark (%)</label>
+            <input type="number" name="pass_mark" class="form-control" value="60" min="1" max="100">
+          </div>
+          <div>
+            <label class="form-label">Time Limit (minutes)</label>
+            <input type="number" name="time_limit" class="form-control" value="60" min="10" max="180">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <div style="background:#fff3cd;border-radius:10px;padding:.65rem .9rem;font-size:.75rem;color:#856404;width:100%;">
+              <i class="bi bi-info-circle"></i> One exam per course. Saving again updates questions.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title"><i class="bi bi-question-circle"></i> Questions</div>
+        <div id="questions-container"></div>
+        <button type="button" class="btn-add-q" onclick="addQuestion()">
+          <i class="bi bi-plus-circle"></i> Add Another Question
+        </button>
+      </div>
+
+      <div style="display:flex;gap:1rem;justify-content:flex-end;">
+        <a href="{% url 'dashboard:lecturer_courses' %}" class="btn-cancel">Cancel</a>
+        <button type="submit" class="btn-submit"><i class="bi bi-check-lg"></i> Save Exam</button>
+      </div>
+    </form>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentType = 'mcq';
+  let qCount = 0;
+
+  function setQType(type, btn) {
+    currentType = type;
+    document.getElementById('qTypeInput').value = type;
+    document.querySelectorAll('.q-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('questions-container').innerHTML = '';
+    qCount = 0;
+    addQuestion();
+  }
+
+  function addQuestion() {
+    qCount++;
+    const idx = qCount;
+    const div = document.createElement('div');
+    div.className = 'question-block';
+
+    let bodyHtml = '';
+    if (currentType === 'mcq') {
+      bodyHtml = `
+        <div class="mb-3">
+          <div class="correct-hint"><i class="bi bi-check-circle-fill"></i> Select the radio button next to the correct answer</div>
+          <div class="option-row">
+            <div class="option-letter">A</div>
+            <input type="text" name="questions[${idx}][opt_a]" class="option-input" placeholder="Option A" required>
+            <input type="radio" name="questions[${idx}][correct]" value="A" class="correct-radio" required title="Mark correct">
+          </div>
+          <div class="option-row">
+            <div class="option-letter">B</div>
+            <input type="text" name="questions[${idx}][opt_b]" class="option-input" placeholder="Option B">
+            <input type="radio" name="questions[${idx}][correct]" value="B" class="correct-radio">
+          </div>
+          <div class="option-row">
+            <div class="option-letter">C</div>
+            <input type="text" name="questions[${idx}][opt_c]" class="option-input" placeholder="Option C">
+            <input type="radio" name="questions[${idx}][correct]" value="C" class="correct-radio">
+          </div>
+          <div class="option-row">
+            <div class="option-letter">D</div>
+            <input type="text" name="questions[${idx}][opt_d]" class="option-input" placeholder="Option D">
+            <input type="radio" name="questions[${idx}][correct]" value="D" class="correct-radio">
+          </div>
+        </div>`;
+    } else {
+      bodyHtml = `
+        <div class="mb-3">
+          <label class="form-label">Model Answer <span style="color:#dc3545;">*</span></label>
+          <input type="text" name="questions[${idx}][model_answer]" class="form-control" placeholder="Expected answer…" required>
+        </div>`;
+    }
+
+    div.innerHTML = `
+      <div class="question-header">
+        <span class="question-num">Question ${idx}</span>
+        <button type="button" class="btn-remove-q" onclick="removeQuestion(this)"><i class="bi bi-trash"></i></button>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Question Text <span style="color:#dc3545;">*</span></label>
+        <textarea name="questions[${idx}][text]" class="form-control" rows="2" placeholder="Enter exam question…" required></textarea>
+      </div>
+      ${bodyHtml}`;
+
+    document.getElementById('questions-container').appendChild(div);
+  }
+
+  function removeQuestion(btn) {
+    if (document.querySelectorAll('.question-block').length <= 1) {
+      alert('An exam needs at least one question.');
+      return;
+    }
+    btn.closest('.question-block').remove();
+    renumber();
+  }
+
+  function renumber() {
+    document.querySelectorAll('.question-block').forEach((b, i) => {
+      b.querySelector('.question-num').textContent = `Question ${i + 1}`;
+    });
+  }
+
+  addQuestion();
+</script>
+{% endblock %}

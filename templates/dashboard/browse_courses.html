@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Browse Courses - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  *{box-sizing:border-box;}
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+  .cpls-sidebar{width:255px;flex-shrink:0;background:#1a1a2e;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .cpls-sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.07);}
+  .cpls-avatar{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:.75rem;}
+  .cpls-sidebar-name{font-size:.95rem;font-weight:700;color:#fff;line-height:1.2;}
+  .cpls-role-badge{display:inline-block;margin-top:.35rem;background:rgba(13,110,253,.25);border-radius:50px;padding:.15rem .65rem;font-size:.68rem;font-weight:600;color:#6ea8fe;text-transform:uppercase;letter-spacing:.06em;}
+  .cpls-sidebar-nav{padding:1rem 0;flex:1;}
+  .cpls-nav-section{padding:.35rem 1.5rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.25);margin-top:.5rem;}
+  .cpls-nav-link{display:flex !important;align-items:center;gap:.75rem;padding:.6rem 1.5rem !important;font-size:.855rem !important;font-weight:500 !important;color:rgba(255,255,255,.6) !important;text-decoration:none !important;border-left:3px solid transparent;background:transparent !important;transition:all .2s;}
+  .cpls-nav-link:hover,.cpls-nav-link.active{background:rgba(255,255,255,.06) !important;color:#fff !important;border-left-color:#0d6efd;}
+  .cpls-nav-link i{font-size:.95rem;width:18px;text-align:center;flex-shrink:0;}
+  .cpls-nav-badge{margin-left:auto;background:rgba(220,53,69,.3);border-radius:50px;padding:.1rem .5rem;font-size:.65rem;font-weight:700;color:#f87171;}
+  .cpls-sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+  .cpls-sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.4);text-decoration:none;transition:color .2s;}
+  .cpls-sidebar-footer a:hover{color:#fff;}
+  .dash-main{flex:1;padding:2rem;overflow-x:hidden;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-top:.15rem;margin-bottom:2rem;}
+  .browse-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+  .browse-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;border:1.5px solid transparent;}
+  .browse-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(13,110,253,.1);border-color:#b6d4fe;}
+  .browse-code{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#0d6efd;margin-bottom:.25rem;}
+  .browse-name{font-size:1rem;font-weight:700;color:#1a1a2e;margin-bottom:.5rem;}
+  .browse-lecturer{font-size:.78rem;color:#6c757d;margin-bottom:1rem;display:flex;align-items:center;gap:.35rem;}
+  .browse-meta{display:flex;gap:.75rem;margin-bottom:1.25rem;}
+  .browse-pill{background:#f0f4f8;border-radius:6px;padding:.2rem .6rem;font-size:.7rem;color:#495057;display:flex;align-items:center;gap:.3rem;}
+  .btn-enrol{display:block;width:100%;text-align:center;background:#0d6efd;color:#fff !important;border:none;border-radius:8px;padding:.55rem;font-size:.82rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none !important;transition:background .2s;cursor:pointer;}
+  .btn-enrol:hover{background:#0b5ed7;}
+  .btn-enrolled{background:#e9ecef;color:#6c757d !important;cursor:default;}
+  .btn-enrolled:hover{background:#e9ecef;}
+  .btn-enrol:disabled{background:#e9ecef;color:#6c757d;cursor:not-allowed;opacity:.7;}
+  @media(max-width:992px){.browse-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:768px){.cpls-sidebar{display:none;}.browse-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <aside class="cpls-sidebar">
+    <div class="cpls-sidebar-header">
+      <div class="cpls-avatar" style="overflow:hidden;flex-shrink:0;">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}{% endif %}</div>
+      <div class="cpls-sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <span class="cpls-role-badge">Student</span>
+    </div>
+    <nav class="cpls-sidebar-nav">
+      <div class="cpls-nav-section">Learning</div>
+      <a href="{% url 'dashboard:student_home' %}" class="cpls-nav-link"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+      <a href="{% url 'dashboard:my_courses' %}" class="cpls-nav-link"><i class="bi bi-book"></i> My Courses</a>
+      <a href="{% url 'dashboard:browse_courses' %}" class="cpls-nav-link active"><i class="bi bi-search"></i> Browse Courses</a>
+      <div class="cpls-nav-section">Progress</div>
+      <a href="{% url 'dashboard:my_progress' %}" class="cpls-nav-link"><i class="bi bi-graph-up"></i> My Progress</a>
+      <a href="{% url 'dashboard:my_quizzes' %}" class="cpls-nav-link"><i class="bi bi-patch-question"></i> Quiz History</a>
+      <a href="{% url 'dashboard:my_exams' %}" class="cpls-nav-link"><i class="bi bi-file-earmark-check"></i> My Exams</a>
+      <div class="cpls-nav-section">Alerts</div>
+      <a href="{% url 'dashboard:notifications' %}" class="cpls-nav-link"><i class="bi bi-bell"></i> Notifications <span class="cpls-nav-badge">3</span></a>
+    </nav>
+    <div class="cpls-sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-title">Browse Courses</div>
+    <div class="page-subtitle">Discover and enrol in available courses.</div>
+
+    <div class="browse-grid">
+      {% for course in all_courses %}
+      <div class="browse-card">
+        <div class="browse-code">{{ course.code }}</div>
+        <div class="browse-name">{{ course.name }}</div>
+        <div class="browse-lecturer"><i class="bi bi-person"></i> {{ course.lecturer.get_full_name }}</div>
+        <div class="browse-meta">
+          <div class="browse-pill"><i class="bi bi-list-ol"></i> {{ course.topics.count }} topics</div>
+          <div class="browse-pill"><i class="bi bi-people"></i> {{ course.enrolled_count }} enrolled</div>
+        </div>
+        {% if course.is_enrolled %}
+          <span class="btn-enrol btn-enrolled"><i class="bi bi-check-circle me-1"></i> Enrolled</span>
+        {% else %}
+          <form method="POST" action="{% url 'dashboard:enrol_course' course.pk %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn-enrol">
+              <i class="bi bi-plus-circle me-1"></i> Enrol Now
+            </button>
+          </form>
+        {% endif %}
+      </div>
+      {% empty %}
+      <!-- Sample placeholder cards -->
+      <div class="browse-card">
+        <div class="browse-code">CS301</div>
+        <div class="browse-name">Data Structures & Algorithms</div>
+        <div class="browse-lecturer"><i class="bi bi-person"></i> Dr. Jane Smith</div>
+        <div class="browse-meta">
+          <div class="browse-pill"><i class="bi bi-list-ol"></i> 5 topics</div>
+          <div class="browse-pill"><i class="bi bi-people"></i> 42 enrolled</div>
+        </div>
+        <span class="btn-enrol btn-enrolled"><i class="bi bi-check-circle me-1"></i> Enrolled</span>
+      </div>
+      <div class="browse-card">
+        <div class="browse-code">CS405</div>
+        <div class="browse-name">Operating Systems</div>
+        <div class="browse-lecturer"><i class="bi bi-person"></i> Prof. Alan Grant</div>
+        <div class="browse-meta">
+          <div class="browse-pill"><i class="bi bi-list-ol"></i> 3 topics</div>
+          <div class="browse-pill"><i class="bi bi-people"></i> 38 enrolled</div>
+        </div>
+        <span class="btn-enrol btn-enrolled"><i class="bi bi-check-circle me-1"></i> Enrolled</span>
+      </div>
+      <div class="browse-card">
+        <div class="browse-code">CS502</div>
+        <div class="browse-name">Machine Learning Fundamentals</div>
+        <div class="browse-lecturer"><i class="bi bi-person"></i> Dr. Sarah Connor</div>
+        <div class="browse-meta">
+          <div class="browse-pill"><i class="bi bi-list-ol"></i> 6 topics</div>
+          <div class="browse-pill"><i class="bi bi-people"></i> 29 enrolled</div>
+        </div>
+        <button class="btn-enrol" disabled title="Available once courses are set up">
+          <i class="bi bi-plus-circle me-1"></i> Enrol Now
+        </button>
+      </div>
+      <div class="browse-card">
+        <div class="browse-code">CS310</div>
+        <div class="browse-name">Computer Networks</div>
+        <div class="browse-lecturer"><i class="bi bi-person"></i> Prof. Tim Berners</div>
+        <div class="browse-meta">
+          <div class="browse-pill"><i class="bi bi-list-ol"></i> 4 topics</div>
+          <div class="browse-pill"><i class="bi bi-people"></i> 51 enrolled</div>
+        </div>
+        <button class="btn-enrol" disabled title="Available once courses are set up">
+          <i class="bi bi-plus-circle me-1"></i> Enrol Now
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+</div>
+{% endblock %}

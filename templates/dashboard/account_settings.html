@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}Account Settings - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-wrapper{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+
+  /* ── Sidebar — adapts color per role ── */
+  .sidebar{width:260px;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+  .sidebar.student-sidebar{background:#1a1a2e;}
+  .sidebar.lecturer-sidebar{background:linear-gradient(170deg,#0d6efd 0%,#084298 100%);}
+  .sidebar.admin-sidebar{background:linear-gradient(170deg,#1a1a2e 0%,#0d1b3e 100%);}
+  .sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sidebar-avatar-lg{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:.75rem;overflow:hidden;flex-shrink:0;}
+  .sidebar-avatar-lg img{width:100%;height:100%;object-fit:cover;}
+  .sidebar-name{font-size:.95rem;font-weight:700;color:#fff;line-height:1.2;}
+  .sidebar-role{display:inline-block;margin-top:.35rem;background:rgba(255,255,255,.15);border-radius:50px;padding:.15rem .65rem;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.06em;}
+  .sidebar-nav{padding:1rem 0;flex:1;}
+  .nav-section-label{padding:.35rem 1.5rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-top:.5rem;}
+  .nav-link-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.7);text-decoration:none;border-left:3px solid transparent;transition:all .2s;}
+  .nav-link-item:hover,.nav-link-item.active{background:rgba(255,255,255,.08);color:#fff;border-left-color:rgba(255,255,255,.6);}
+  .nav-link-item i{font-size:1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.1);}
+  .sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.45);text-decoration:none;transition:color .2s;}
+  .sidebar-footer a:hover{color:#fff;}
+
+  /* ── Main ── */
+  .dash-main{flex:1;padding:2rem;max-width:780px;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin-bottom:.25rem;}
+  .page-subtitle{font-size:.875rem;color:#6c757d;margin-bottom:2rem;}
+
+  /* ── Tab nav ── */
+  .settings-tabs{display:flex;gap:.5rem;margin-bottom:1.75rem;border-bottom:2px solid #e9ecef;padding-bottom:0;}
+  .s-tab{padding:.6rem 1.25rem;font-size:.875rem;font-weight:600;color:#6c757d;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+  .s-tab.active{color:#0d6efd;border-bottom-color:#0d6efd;}
+  .s-tab:hover:not(.active){color:#1a1a2e;}
+
+  /* ── Cards ── */
+  .settings-card{background:#fff;border-radius:14px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1.5rem;}
+  .card-section-title{font-size:.88rem;font-weight:800;color:#1a1a2e;margin-bottom:1.25rem;padding-bottom:.65rem;border-bottom:1.5px solid #f0f0f0;display:flex;align-items:center;gap:.4rem;}
+  .card-section-title i{color:#0d6efd;}
+  .form-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#6c757d;margin-bottom:.35rem;display:block;}
+  .form-control{border:1.5px solid #dee2e6;border-radius:10px;padding:.7rem 1rem;font-size:.9rem;font-family:'Plus Jakarta Sans',sans-serif;width:100%;box-sizing:border-box;transition:border-color .2s,box-shadow .2s;}
+  .form-control:focus{outline:none;border-color:#0d6efd;box-shadow:0 0 0 3px rgba(13,110,253,.1);}
+  .form-control:disabled{background:#f8f9fa;color:#adb5bd;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .form-group{margin-bottom:1rem;}
+
+  /* ── Avatar upload ── */
+  .avatar-section{display:flex;align-items:center;gap:1.5rem;margin-bottom:1.75rem;padding-bottom:1.5rem;border-bottom:1.5px solid #f0f0f0;}
+  .avatar-preview{width:80px;height:80px;border-radius:18px;object-fit:cover;background:linear-gradient(135deg,#0d6efd,#084298);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;}
+  .avatar-preview img{width:100%;height:100%;object-fit:cover;}
+  .avatar-info{flex:1;}
+  .avatar-info strong{display:block;font-size:.88rem;color:#1a1a2e;margin-bottom:.25rem;}
+  .avatar-info span{font-size:.78rem;color:#6c757d;}
+  .btn-upload{display:inline-flex;align-items:center;gap:.4rem;background:#e7f0ff;color:#0d6efd;border:none;border-radius:8px;padding:.45rem 1rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:background .2s;margin-top:.5rem;}
+  .btn-upload:hover{background:#cfe2ff;}
+
+  /* ── Toggle switches ── */
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid #f5f5f5;}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-label strong{display:block;font-size:.875rem;color:#1a1a2e;font-weight:600;}
+  .toggle-label span{font-size:.78rem;color:#6c757d;}
+  .toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0;}
+  .toggle-switch input{opacity:0;width:0;height:0;position:absolute;}
+  .toggle-slider{position:absolute;inset:0;background:#dee2e6;border-radius:50px;cursor:pointer;transition:background .2s;}
+  .toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+  .toggle-switch input:checked + .toggle-slider{background:#0d6efd;}
+  .toggle-switch input:checked + .toggle-slider::before{transform:translateX(20px);}
+
+  /* ── Buttons ── */
+  .btn-save{background:#0d6efd;color:#fff;border:none;border-radius:10px;padding:.75rem 1.75rem;font-size:.9rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s;box-shadow:0 4px 14px rgba(13,110,253,.2);}
+  .btn-save:hover{background:#0b5ed7;}
+  .btn-danger{background:#fff;color:#dc3545;border:1.5px solid #fca5a5;border-radius:10px;padding:.75rem 1.5rem;font-size:.9rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all .2s;}
+  .btn-danger:hover{background:#dc3545;color:#fff;}
+
+  /* ── Password strength ── */
+  .pw-strength{height:4px;border-radius:4px;margin-top:.4rem;transition:all .3s;background:#e9ecef;}
+  .pw-strength.weak{background:#dc3545;width:33%;}
+  .pw-strength.medium{background:#ffc107;width:66%;}
+  .pw-strength.strong{background:#198754;width:100%;}
+  .pw-hint{font-size:.7rem;color:#6c757d;margin-top:.25rem;}
+
+  /* ── Alert messages ── */
+  .alert-msg{border-radius:10px;padding:.85rem 1.1rem;margin-bottom:1.25rem;font-size:.875rem;display:flex;align-items:center;gap:.6rem;border:1.5px solid;}
+  .alert-success{background:#f0fff4;border-color:#bbf7d0;color:#065f46;}
+  .alert-error{background:#fff5f5;border-color:#fca5a5;color:#dc2626;}
+
+  /* ── Tab panels ── */
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  @media(max-width:768px){.sidebar{display:none;}.form-row{grid-template-columns:1fr;}.avatar-section{flex-direction:column;align-items:flex-start;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <!-- Sidebar — role-aware -->
+  <aside class="sidebar {% if user.is_superuser or user.is_staff %}admin-sidebar{% elif user.role == 'LECTURER' %}lecturer-sidebar{% else %}student-sidebar{% endif %}">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar-lg">
+        {% if user.profile_picture %}
+          <img src="{{ user.profile_picture.url }}" alt="Profile">
+        {% else %}
+          {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        {% endif %}
+      </div>
+      <div class="sidebar-name">{{ user.get_full_name|default:user.email }}</div>
+      <span class="sidebar-role">
+        {% if user.is_superuser or user.is_staff %}Administrator
+        {% elif user.role == 'LECTURER' %}Lecturer
+        {% else %}Student{% endif %}
+      </span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+      {% if user.is_superuser or user.is_staff %}
+        <a href="{% url 'admin_panel:home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Admin Panel</a>
+      {% elif user.role == 'LECTURER' %}
+        <a href="{% url 'dashboard:lecturer_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Overview</a>
+        <a href="{% url 'dashboard:lecturer_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+        <a href="{% url 'dashboard:lecturer_analytics' %}" class="nav-link-item"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+        <a href="{% url 'dashboard:student_list' %}" class="nav-link-item"><i class="bi bi-people"></i> Students</a>
+      {% else %}
+        <a href="{% url 'dashboard:student_home' %}" class="nav-link-item"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a href="{% url 'dashboard:my_courses' %}" class="nav-link-item"><i class="bi bi-book"></i> My Courses</a>
+        <a href="{% url 'dashboard:my_progress' %}" class="nav-link-item"><i class="bi bi-graph-up"></i> My Progress</a>
+        <a href="{% url 'dashboard:notifications' %}" class="nav-link-item"><i class="bi bi-bell"></i> Notifications</a>
+      {% endif %}
+      <div class="nav-section-label" style="margin-top:.75rem;">Account</div>
+      <a href="{% url 'dashboard:account_settings' %}" class="nav-link-item active"><i class="bi bi-gear"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="dash-main">
+    <div class="page-title">Account Settings</div>
+    <div class="page-subtitle">Manage your profile, photo, password and notification preferences.</div>
+
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="alert-msg {% if 'success' in msg.tags %}alert-success{% else %}alert-error{% endif %}">
+      <i class="bi bi-{% if 'success' in msg.tags %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+      {{ msg }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="settings-tabs">
+      <button class="s-tab active" onclick="switchTab('profile', this)"><i class="bi bi-person"></i> Profile</button>
+      <button class="s-tab" onclick="switchTab('password', this)"><i class="bi bi-lock"></i> Password</button>
+      <button class="s-tab" onclick="switchTab('notifications', this)"><i class="bi bi-bell"></i> Notifications</button>
+    </div>
+
+    <!-- ── Profile tab ── -->
+    <div class="tab-panel active" id="tab-profile">
+      <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard:account_settings' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="profile">
+
+        <div class="settings-card">
+          <div class="card-section-title"><i class="bi bi-person-circle"></i> Profile Photo</div>
+          <div class="avatar-section">
+            <div class="avatar-preview" id="avatarPreview">
+              {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile" id="previewImg">
+              {% else %}
+                <span id="avatarInitials">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+              {% endif %}
+            </div>
+            <div class="avatar-info">
+              <strong>Profile Photo</strong>
+              <span>Upload a passport-size photo. JPG, PNG or GIF — max 5 MB.</span>
+              <br>
+              <label for="profilePicInput" class="btn-upload">
+                <i class="bi bi-upload"></i> Choose Photo
+              </label>
+              <input type="file" name="profile_picture" id="profilePicInput"
+                     accept="image/*" style="display:none;" onchange="previewPhoto(this)">
+              <div id="fileNameLabel" style="font-size:.72rem;color:#6c757d;margin-top:.3rem;"></div>
+            </div>
+          </div>
+
+          <div class="card-section-title"><i class="bi bi-info-circle"></i> Personal Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              <input type="text" name="first_name" class="form-control"
+                     value="{{ user.first_name }}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name *</label>
+              <input type="text" name="last_name" class="form-control"
+                     value="{{ user.last_name }}" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" value="{{ user.email }}" disabled>
+              <div style="font-size:.72rem;color:#adb5bd;margin-top:.3rem;">Email cannot be changed here.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" name="phone_number" class="form-control"
+                     value="{{ user.phone_number }}" placeholder="+254 7XX XXX XXX">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <input type="text" class="form-control"
+                   value="{% if user.is_superuser or user.is_staff %}Administrator{% elif user.role == 'LECTURER' %}Lecturer{% else %}Student{% endif %}"
+                   disabled>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save"><i class="bi bi-check-lg"></i> Save Changes</button>
+      </form>
+    </div>
+
+    <!-- ── Password tab ── -->
+    <div class="tab-panel" id="tab-password">
+      <form method="POST" action="{% url 'dashboard:account_settings' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="password">
+
+        <div class="settings-card">
+          <div class="card-section-title"><i class="bi bi-lock"></i> Change Password</div>
+          <div class="form-group">
+            <label class="form-label">Current Password *</label>
+            <input type="password" name="current_password" class="form-control"
+                   placeholder="Enter your current password" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password *</label>
+            <input type="password" name="new_password" id="newPwInput" class="form-control"
+                   placeholder="Min. 8 characters" required oninput="checkStrength(this.value)">
+            <div class="pw-strength" id="pwStrengthBar"></div>
+            <div class="pw-hint" id="pwHint">Enter a new password</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm New Password *</label>
+            <input type="password" name="confirm_password" id="confirmPwInput" class="form-control"
+                   placeholder="Re-enter new password" required oninput="checkMatch()">
+            <div class="pw-hint" id="matchHint"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save"><i class="bi bi-lock"></i> Update Password</button>
+      </form>
+    </div>
+
+    <!-- ── Notifications tab ── -->
+    <div class="tab-panel" id="tab-notifications">
+      <form method="POST" action="{% url 'dashboard:account_settings' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="profile">
+        <!-- We piggyback on the profile action — checkboxes not submitted = off -->
+
+        <div class="settings-card">
+          <div class="card-section-title"><i class="bi bi-bell"></i> Notification Preferences</div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong><i class="bi bi-phone" style="color:#0d6efd;margin-right:.3rem;"></i> SMS Notifications</strong>
+              <span>Receive retention alerts and reminders via SMS.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="sms_notifications"
+                     {% if user.sms_notifications %}checked{% endif %}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong><i class="bi bi-envelope" style="color:#0d6efd;margin-right:.3rem;"></i> Email Notifications</strong>
+              <span>Receive weekly summaries and important updates via email.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="email_notifications"
+                     {% if user.email_notifications %}checked{% endif %}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong><i class="bi bi-bell" style="color:#0d6efd;margin-right:.3rem;"></i> In-App Notifications</strong>
+              <span>Always on — alerts appear in your dashboard.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked disabled>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Hidden fields so profile fields don't get wiped on notif save -->
+        <input type="hidden" name="first_name" value="{{ user.first_name }}">
+        <input type="hidden" name="last_name" value="{{ user.last_name }}">
+        <input type="hidden" name="phone_number" value="{{ user.phone_number }}">
+
+        <button type="submit" class="btn-save"><i class="bi bi-check-lg"></i> Save Preferences</button>
+      </form>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── Tab switching ──────────────────────────────────────────────────
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Photo preview ──────────────────────────────────────────────────
+  function previewPhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    document.getElementById('fileNameLabel').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('avatarPreview');
+      preview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="width:100%;height:100%;object-fit:cover;">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── Password strength ──────────────────────────────────────────────
+  function checkStrength(val) {
+    const bar  = document.getElementById('pwStrengthBar');
+    const hint = document.getElementById('pwHint');
+    if (!val) { bar.className = 'pw-strength'; hint.textContent = 'Enter a new password'; return; }
+    const strong = val.length >= 12 && /[A-Z]/.test(val) && /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val);
+    const medium = val.length >= 8 && (/[A-Z]/.test(val) || /[0-9]/.test(val));
+    if (strong)      { bar.className = 'pw-strength strong'; hint.textContent = 'Strong password'; hint.style.color = '#198754'; }
+    else if (medium) { bar.className = 'pw-strength medium'; hint.textContent = 'Medium — add symbols or uppercase'; hint.style.color = '#856404'; }
+    else             { bar.className = 'pw-strength weak';   hint.textContent = 'Too weak — min. 8 characters'; hint.style.color = '#dc3545'; }
+  }
+
+  function checkMatch() {
+    const pw  = document.getElementById('newPwInput').value;
+    const cpw = document.getElementById('confirmPwInput').value;
+    const hint = document.getElementById('matchHint');
+    if (!cpw) { hint.textContent = ''; return; }
+    if (pw === cpw) { hint.textContent = '✓ Passwords match'; hint.style.color = '#198754'; }
+    else            { hint.textContent = '✗ Passwords do not match'; hint.style.color = '#dc3545'; }
+  }
+
+  // ── Auto-open correct tab if there's a message (after form submit) ──
+  {% if messages %}
+  {% for msg in messages %}
+  {% if 'Password' in msg.message or 'password' in msg.message %}
+  switchTab('password', document.querySelectorAll('.s-tab')[1]);
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+</script>
+{% endblock %}

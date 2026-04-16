@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="cd0156a8-5595-41c2-9261-beba1682b962" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/cpls_project.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/accounts/adapter.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/accounts/urls.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/decorators.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/_sidebar.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/courses.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/home.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/lecturers.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/user_detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/templates/admin_panel/users.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/admin_panel/urls.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/courses/urls.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/notifications/management/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/notifications/management/commands/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/notifications/management/commands/check_retention.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/favicon.ico" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/account/login.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/account/signup.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/base.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/account_settings.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/browse_courses.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/course_edit.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/course_study.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/create_course.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/exam_builder.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/home.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/lecturer_course_detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/lecturer_courses.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/lecturer_dashboard.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/my_courses.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/my_exams.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/quiz_builder.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/retention_charts.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_dashboard.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_list.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_notifications.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_progress.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/student_quizzes.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/take_exam.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/take_quiz.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/dashboard/upload_notes.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/home.html" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+        <option value="HTML File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
+  <component name="ProjectId" id="3Ak7zZuIAdV91mQoKmzeaA0O2FZ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/USER/PycharmProjects/cpls_project/static"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\USER\PycharmProjects\cpls_project\static" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\USER\PycharmProjects\cpls_project" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-2653e85de345-6d6dccd035ac-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-253.31033.139" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="cd0156a8-5595-41c2-9261-beba1682b962" name="Changes" comment="" />
+      <created>1773124979420</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1773124979420</updated>
+    </task>
+    <servers />
+  </component>
+</project>

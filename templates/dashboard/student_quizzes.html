@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}My Quizzes - CPLS{% endblock %}
+
+{% block extra_css %}
+<style>
+  .quizzes-wrapper{max-width:1000px;margin:2rem auto;padding:0 1.5rem;}
+  .page-header{margin-bottom:2rem;}
+  .page-title{font-size:1.8rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;}
+  .page-subtitle{font-size:.95rem;color:#6c757d;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+  .stat-card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .stat-value{font-size:1.8rem;font-weight:800;color:#1a1a2e;line-height:1;}
+  .stat-label{font-size:.75rem;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-top:.25rem;}
+
+  .quiz-card{background:#fff;border-radius:14px;padding:1.25rem;margin-bottom:1rem;border:1.5px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .quiz-card:hover{border-color:#b6d4fe;box-shadow:0 4px 12px rgba(13,110,253,.1);}
+  .quiz-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;}
+  .quiz-course{font-size:.7rem;font-weight:700;text-transform:uppercase;color:#0d6efd;letter-spacing:.08em;}
+  .quiz-title{font-size:1rem;font-weight:700;color:#1a1a2e;margin-top:.15rem;}
+  .badge{font-size:.65rem;font-weight:600;padding:.2rem .6rem;border-radius:50px;}
+  .badge-pass{background:#d1f0e0;color:#0a5c35;}
+  .badge-fail{background:#f8d7da;color:#842029;}
+  .quiz-meta{display:flex;gap:1rem;font-size:.8rem;color:#6c757d;margin-bottom:.5rem;}
+  .score{font-size:1.1rem;font-weight:800;}
+  .score-pass{color:#198754;}
+  .score-fail{color:#dc3545;}
+  .progress{height:6px;background:#e9ecef;border-radius:50px;overflow:hidden;margin:.75rem 0;}
+  .progress-bar{height:100%;background:linear-gradient(90deg,#0d6efd,#6ea8fe);border-radius:50px;}
+  .empty-state{text-align:center;padding:3rem;background:#fff;border-radius:16px;}
+  .empty-state i{font-size:3rem;color:#dee2e6;}
+  .empty-state p{color:#6c757d;margin:1rem 0;}
+  .btn-browse{display:inline-flex;align-items:center;gap:.5rem;background:#0d6efd;color:#fff;padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-weight:600;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quizzes-wrapper">
+  <div class="page-header">
+    <div class="page-title">My Quizzes</div>
+    <div class="page-subtitle">Track your quiz performance and history</div>
+  </div>
+
+  <!-- Quiz history -->
+  <h5 style="margin-bottom:1rem;">Quiz Attempts</h5>
+
+  {% for attempt in quiz_history %}
+  <div class="quiz-card">
+    <div class="quiz-header">
+      <div>
+        <div class="quiz-course">{{ attempt.quiz.topic.course.code }}</div>
+        <div class="quiz-title">{{ attempt.quiz.title }}</div>
+      </div>
+      <span class="badge {% if attempt.passed %}badge-pass{% else %}badge-fail{% endif %}">
+        {% if attempt.passed %}PASSED{% else %}FAILED{% endif %}
+      </span>
+    </div>
+
+    <div class="quiz-meta">
+      <!-- Use started_at instead of attempted_at -->
+      <span><i class="bi bi-calendar"></i> {{ attempt.started_at|date:"M d, Y" }}</span>
+      <span><i class="bi bi-clock"></i> {{ attempt.started_at|time:"H:i" }}</span>
+      {% if attempt.completed_at %}
+      <span><i class="bi bi-check-circle"></i> Completed</span>
+      {% endif %}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span class="score {% if attempt.passed %}score-pass{% else %}score-fail{% endif %}">
+          {{ attempt.percentage|floatformat:1 }}%
+        </span>
+        <span style="font-size:.8rem;color:#6c757d;"> ({{ attempt.score|floatformat:1 }}/{{ attempt.quiz.total_marks }} marks)</span>
+      </div>
+    </div>
+    
+    <div class="progress">
+      <div class="progress-bar" style="width:{{ attempt.percentage }}%"></div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <i class="bi bi-patch-question"></i>
+    <h6>No quiz attempts yet</h6>
+    <p>Start taking quizzes to see your performance here.</p>
+    <a href="{% url 'dashboard:browse_courses' %}" class="btn-browse">
+      <i class="bi bi-search"></i> Browse Courses
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

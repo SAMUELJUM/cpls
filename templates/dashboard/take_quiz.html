@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} Quiz - CPLS{% endblock %}
+{% block extra_css %}
+<style>
+  body{background:#f0f4f8;}
+  .quiz-wrapper{max-width:760px;margin:2rem auto;padding:0 1rem;}
+  .quiz-header{background:linear-gradient(135deg,#0d6efd,#084298);border-radius:16px;padding:1.75rem 2rem;color:#fff;margin-bottom:1.5rem;}
+  .quiz-header h1{font-size:1.3rem;font-weight:800;margin:0 0 .35rem;}
+  .quiz-header-meta{display:flex;gap:1.5rem;font-size:.82rem;opacity:.85;flex-wrap:wrap;align-items:center;}
+  .quiz-header-meta span{display:flex;align-items:center;gap:.35rem;}
+  .timer-box{background:rgba(255,255,255,.15);border-radius:10px;padding:.4rem .9rem;font-size:1rem;font-weight:800;letter-spacing:.05em;margin-left:auto;}
+  .timer-box.warning{background:rgba(220,53,69,.5);}
+
+  .question-card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1rem;}
+  .q-num{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#0d6efd;margin-bottom:.5rem;}
+  .q-text{font-size:.975rem;font-weight:600;color:#1a1a2e;line-height:1.55;margin-bottom:1.1rem;}
+
+  .options-list{display:flex;flex-direction:column;gap:.55rem;}
+  .option-label{display:flex;align-items:center;gap:.85rem;padding:.75rem 1rem;border:1.5px solid #dee2e6;border-radius:10px;cursor:pointer;transition:all .2s;font-size:.875rem;color:#1a1a2e;}
+  .option-label:hover{border-color:#0d6efd;background:#f0f6ff;}
+  .option-label input[type=radio]{accent-color:#0d6efd;width:16px;height:16px;flex-shrink:0;}
+  .option-label input[type=radio]:checked + .opt-letter{background:#0d6efd;color:#fff;}
+  .option-label:has(input:checked){border-color:#0d6efd;background:#f0f6ff;}
+  .opt-letter{width:28px;height:28px;border-radius:8px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#495057;flex-shrink:0;transition:all .2s;}
+  .opt-text{flex:1;}
+
+  .short-input{width:100%;padding:.65rem .9rem;border:1.5px solid #dee2e6;border-radius:10px;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;color:#1a1a2e;transition:border-color .2s;box-sizing:border-box;}
+  .short-input:focus{outline:none;border-color:#0d6efd;box-shadow:0 0 0 3px rgba(13,110,253,.1);}
+
+  .quiz-footer{background:#fff;border-radius:14px;padding:1.25rem 1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+  .progress-info{font-size:.82rem;color:#6c757d;}
+  .progress-info strong{color:#1a1a2e;}
+  .btn-submit{display:inline-flex;align-items:center;gap:.4rem;background:#0d6efd;color:#fff;border:none;border-radius:10px;padding:.65rem 1.75rem;font-size:.95rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s,transform .15s;box-shadow:0 4px 14px rgba(13,110,253,.25);}
+  .btn-submit:hover{background:#0b5ed7;transform:translateY(-1px);}
+  .btn-back{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;color:#6c757d;text-decoration:none;padding:.5rem .9rem;border:1.5px solid #dee2e6;border-radius:8px;transition:all .2s;}
+  .btn-back:hover{border-color:#0d6efd;color:#0d6efd;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-wrapper">
+
+  <div class="quiz-header">
+    <h1>{{ quiz.title }}</h1>
+    <div class="quiz-header-meta">
+      <span><i class="bi bi-book"></i> {{ course.code }}: {{ course.title }}</span>
+      <span><i class="bi bi-list-ol"></i> {{ questions|length }} question{{ questions|length|pluralize }}</span>
+      <span><i class="bi bi-check2-circle"></i> Pass: {{ quiz.pass_threshold }}%</span>
+      {% if time_limit_seconds %}
+      <span><i class="bi bi-clock"></i> {{ quiz.time_limit }} min{{ quiz.time_limit|pluralize }}</span>
+      <div class="timer-box" id="timer">{{ quiz.time_limit }}:00</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'dashboard:submit_quiz' topic.pk %}" id="quizForm">
+    {% csrf_token %}
+
+    {% for question in questions %}
+    <div class="question-card">
+      <div class="q-num">Question {{ forloop.counter }} of {{ questions|length }}</div>
+      <div class="q-text">{{ question.text }}</div>
+
+      {% if question.question_type == 'MCQ' %}
+      <div class="options-list">
+        {% if question.option_a %}
+        <label class="option-label">
+          <input type="radio" name="question_{{ question.id }}" value="A" required>
+          <span class="opt-letter">A</span>
+          <span class="opt-text">{{ question.option_a }}</span>
+        </label>
+        {% endif %}
+        {% if question.option_b %}
+        <label class="option-label">
+          <input type="radio" name="question_{{ question.id }}" value="B">
+          <span class="opt-letter">B</span>
+          <span class="opt-text">{{ question.option_b }}</span>
+        </label>
+        {% endif %}
+        {% if question.option_c %}
+        <label class="option-label">
+          <input type="radio" name="question_{{ question.id }}" value="C">
+          <span class="opt-letter">C</span>
+          <span class="opt-text">{{ question.option_c }}</span>
+        </label>
+        {% endif %}
+        {% if question.option_d %}
+        <label class="option-label">
+          <input type="radio" name="question_{{ question.id }}" value="D">
+          <span class="opt-letter">D</span>
+          <span class="opt-text">{{ question.option_d }}</span>
+        </label>
+        {% endif %}
+      </div>
+      {% else %}
+      <input
+        type="text"
+        class="short-input"
+        name="question_{{ question.id }}"
+        placeholder="Type your answer here…"
+      >
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="quiz-footer">
+      <a href="{% url 'dashboard:course_study' course.pk %}" class="btn-back">
+        <i class="bi bi-arrow-left"></i> Back to Course
+      </a>
+      <div class="progress-info">
+        <strong>{{ questions|length }}</strong> question{{ questions|length|pluralize }}
+        · Pass mark <strong>{{ quiz.pass_threshold }}%</strong>
+      </div>
+      <button type="submit" class="btn-submit">
+        <i class="bi bi-send"></i> Submit Quiz
+      </button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if time_limit_seconds %}
+// time_limit_seconds is quiz.time_limit * 60 (minutes converted to seconds in view)
+let secs = {{ time_limit_seconds }};
+const timerEl = document.getElementById('timer');
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+timerEl.textContent = fmt(secs);
+
+const interval = setInterval(() => {
+  secs--;
+  timerEl.textContent = fmt(secs);
+  if (secs <= 60) timerEl.classList.add('warning');
+  if (secs <= 0) {
+    clearInterval(interval);
+    document.getElementById('quizForm').submit();
+  }
+}, 1000);
+{% endif %}
+
+window.addEventListener('beforeunload', e => {
+  e.preventDefault();
+  e.returnValue = '';
+});
+document.getElementById('quizForm').addEventListener('submit', () => {
+  window.removeEventListener('beforeunload', () => {});
+});
+</script>
+{% endblock %}

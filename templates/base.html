@@ -1,0 +1,79 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CPLS - Cogni-Predictive Learning System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d6efd'/><text x='50' y='72' text-anchor='middle' font-size='58' font-weight='900' fill='white' font-family='Arial'>C</text></svg>">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+        }
+        .navbar-brand { font-weight: 800; letter-spacing: -0.02em; }
+        .navbar { box-shadow: 0 2px 12px rgba(13,110,253,0.15); }
+        .fw-600 { font-weight: 600; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+
+            <!-- Brand: routes by role -->
+            {% if user.is_authenticated %}
+                {% if user.is_superuser or user.is_staff %}
+                    <a class="navbar-brand" href="{% url 'admin_panel:home' %}">Cogni-Predictive Learning System</a>
+                {% elif user.role == 'LECTURER' %}
+                    <a class="navbar-brand" href="{% url 'dashboard:lecturer_home' %}">Cogni-Predictive Learning System</a>
+                {% else %}
+                    <a class="navbar-brand" href="{% url 'dashboard:student_home' %}">Cogni-Predictive Learning System</a>
+                {% endif %}
+            {% else %}
+                <a class="navbar-brand" href="{% url 'home' %}">Cogni-Predictive Learning System</a>
+            {% endif %}
+
+            <div class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    <span class="nav-item nav-link text-white opacity-75">
+                        Welcome, {{ user.get_full_name|default:user.username }}
+                    </span>
+                    {% if user.is_superuser or user.is_staff %}
+                        <a class="nav-item nav-link" href="{% url 'admin_panel:home' %}">Dashboard</a>
+                    {% elif user.role == 'LECTURER' %}
+                        <a class="nav-item nav-link" href="{% url 'dashboard:lecturer_home' %}">Dashboard</a>
+                    {% else %}
+                        <a class="nav-item nav-link" href="{% url 'dashboard:student_home' %}">Dashboard</a>
+                    {% endif %}
+                    <a class="nav-item nav-link" href="{% url 'account_logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-item nav-link" href="{% url 'account_login' %}">Login</a>
+                    <a class="btn btn-light btn-sm ms-2 fw-600" href="{% url 'account_signup' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

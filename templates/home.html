@@ -1,0 +1,474 @@
+{% extends "base.html" %}
+
+{% block title %}CPLS - Cogni-Predictive Learning System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Hero ── */
+    .hero-section {
+        background: #f0f4f8;
+        padding: 5rem 0 4rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -100px; right: -100px;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(13,110,253,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #e7f0ff;
+        border: 1px solid #b6d4fe;
+        border-radius: 50px;
+        padding: 0.35rem 1rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #0a58ca;
+        margin-bottom: 1.5rem;
+        animation: fadeDown 0.5s ease both;
+    }
+    .hero-badge .dot {
+        width: 7px; height: 7px;
+        background: #0d6efd;
+        border-radius: 50%;
+        animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .hero-title {
+        font-size: clamp(2.4rem, 5vw, 3.5rem);
+        font-weight: 800;
+        color: #1a1a2e;
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+        margin-bottom: 1.25rem;
+        animation: fadeDown 0.5s ease 0.1s both;
+    }
+    .hero-title .highlight {
+        color: #0d6efd;
+        position: relative;
+    }
+    .hero-title .highlight::after {
+        content: '';
+        position: absolute;
+        bottom: 4px; left: 0;
+        width: 100%; height: 6px;
+        background: rgba(13,110,253,0.15);
+        border-radius: 3px;
+        z-index: -1;
+    }
+    .hero-desc {
+        font-size: 1.05rem;
+        color: #6c757d;
+        line-height: 1.7;
+        max-width: 520px;
+        margin-bottom: 2rem;
+        animation: fadeDown 0.5s ease 0.2s both;
+    }
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        animation: fadeDown 0.5s ease 0.3s both;
+    }
+    .btn-hero-primary {
+        background: #0d6efd;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 1.75rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+        box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+    }
+    .btn-hero-primary:hover {
+        background: #0b5ed7;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.35);
+    }
+    .btn-hero-secondary {
+        background: #fff;
+        color: #1a1a2e;
+        border: 1.5px solid #dee2e6;
+        border-radius: 10px;
+        padding: 0.75rem 1.75rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-hero-secondary:hover {
+        color: #0d6efd;
+        border-color: #0d6efd;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .hero-visual { animation: fadeLeft 0.6s ease 0.2s both; }
+    @keyframes fadeLeft { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-card {
+        background: linear-gradient(145deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(13,110,253,0.25);
+    }
+    .hero-card::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+    .hero-card::after {
+        content: '';
+        position: absolute;
+        bottom: -60px; left: -40px;
+        width: 200px; height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .hero-card-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(255,255,255,0.6);
+        margin-bottom: 1rem;
+        z-index: 1;
+        position: relative;
+    }
+    .retention-meter {
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        z-index: 1;
+        position: relative;
+    }
+    .retention-meter .meter-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.8);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+    .retention-meter .meter-bar {
+        height: 8px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 50px;
+        overflow: hidden;
+    }
+    .retention-meter .meter-fill {
+        height: 100%;
+        border-radius: 50px;
+        background: linear-gradient(90deg, #a8d8ff, #fff);
+        animation: growBar 1.2s ease 0.8s both;
+        transform-origin: left;
+    }
+    @keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .hero-stat-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0.75rem;
+        z-index: 1;
+        position: relative;
+    }
+    .hero-stat {
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 0.85rem 0.75rem;
+        text-align: center;
+        backdrop-filter: blur(8px);
+    }
+    .hero-stat .num { font-size: 1.4rem; font-weight: 800; color: #fff; line-height: 1; }
+    .hero-stat .lbl { font-size: 0.68rem; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.2rem; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+        background: #fff;
+        border-top: 1px solid #e9ecef;
+        border-bottom: 1px solid #e9ecef;
+        padding: 1.5rem 0;
+    }
+    .stats-bar .stat-item { text-align: center; padding: 0 1.5rem; border-right: 1px solid #e9ecef; }
+    .stats-bar .stat-item:last-child { border-right: none; }
+    .stats-bar .stat-num { font-size: 1.6rem; font-weight: 800; color: #0d6efd; letter-spacing: -0.03em; }
+    .stats-bar .stat-lbl { font-size: 0.78rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.1rem; }
+
+    /* ── Role cards ── */
+    .roles-section { padding: 5rem 0; background: #f0f4f8; }
+    .section-eyebrow { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #0d6efd; margin-bottom: 0.75rem; }
+    .section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; color: #1a1a2e; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .section-desc { color: #6c757d; font-size: 1rem; line-height: 1.6; max-width: 500px; }
+    .role-card { border: none; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); transition: transform 0.25s ease, box-shadow 0.25s ease; overflow: hidden; height: 100%; }
+    .role-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(13,110,253,0.15); }
+    .role-card .card-header-band { height: 6px; background: linear-gradient(90deg, #0d6efd, #0a58ca); }
+    .role-card.student .card-header-band { background: linear-gradient(90deg, #0d6efd, #6ea8fe); }
+    .role-card.lecturer .card-header-band { background: linear-gradient(90deg, #0a58ca, #084298); }
+    .role-card.features .card-header-band { background: linear-gradient(90deg, #084298, #052c65); }
+    .role-card .card-body { padding: 2rem; }
+    .role-icon { width: 48px; height: 48px; background: #e7f0ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #0d6efd; margin-bottom: 1.25rem; }
+    .role-card h5 { font-size: 1.1rem; font-weight: 800; color: #1a1a2e; letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+    .role-card p { font-size: 0.88rem; color: #6c757d; line-height: 1.65; margin-bottom: 1.5rem; }
+    .btn-role { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.2rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; text-decoration: none; border: 1.5px solid #0d6efd; color: #0d6efd; transition: all 0.2s; }
+    .btn-role:hover { background: #0d6efd; color: #fff; }
+    .feature-pill { display: inline-flex; align-items: center; gap: 0.4rem; background: #f0f4f8; border-radius: 50px; padding: 0.35rem 0.85rem; font-size: 0.78rem; font-weight: 500; color: #495057; margin: 0.2rem; }
+    .feature-pill i { color: #0d6efd; font-size: 0.75rem; }
+
+    /* ── How it works ── */
+    .how-section { padding: 5rem 0; background: #fff; }
+    .step-card { background: #f8faff; border: 1.5px solid #e7f0ff; border-radius: 16px; padding: 2rem; height: 100%; transition: border-color 0.2s, box-shadow 0.2s; }
+    .step-card:hover { border-color: #0d6efd; box-shadow: 0 4px 20px rgba(13,110,253,0.1); }
+    .step-number { width: 36px; height: 36px; background: #0d6efd; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; margin-bottom: 1rem; }
+    .step-card h6 { font-size: 1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.5rem; }
+    .step-card p { font-size: 0.875rem; color: #6c757d; line-height: 1.6; margin: 0; }
+
+    /* ── CTA ── */
+    .cta-section { background: linear-gradient(145deg, #0d6efd 0%, #0a58ca 60%, #084298 100%); padding: 5rem 0; position: relative; overflow: hidden; }
+    .cta-section::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+    .cta-section::after { content: ''; position: absolute; bottom: -80px; left: -60px; width: 280px; height: 280px; background: rgba(255,255,255,0.04); border-radius: 50%; }
+    .cta-section h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; color: #fff; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .cta-section p { color: rgba(255,255,255,0.75); font-size: 1rem; line-height: 1.6; margin-bottom: 2rem; }
+    .btn-cta-white { background: #fff; color: #0d6efd; border: none; border-radius: 10px; padding: 0.8rem 2rem; font-size: 0.95rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    .btn-cta-white:hover { color: #0b5ed7; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+    .btn-cta-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.4); border-radius: 10px; padding: 0.8rem 2rem; font-size: 0.95rem; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: border-color 0.2s, transform 0.15s; }
+    .btn-cta-outline:hover { color: #fff; border-color: rgba(255,255,255,0.8); transform: translateY(-2px); }
+
+    /* ── Footer ── */
+    .site-footer { background: #1a1a2e; padding: 2rem 0; color: rgba(255,255,255,0.5); font-size: 0.85rem; text-align: center; }
+    .site-footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
+    .site-footer a:hover { color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Powered by predictive analytics
+                </div>
+                <h1 class="hero-title">
+                    Learn smarter.<br>
+                    Retain <span class="highlight">longer.</span>
+                </h1>
+                <p class="hero-desc">
+                    CPLS is an intelligent adaptive e-learning platform that uses predictive modelling to track your knowledge decay and deliver the right material at the right moment.
+                </p>
+                <div class="hero-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:home' %}" class="btn-hero-primary">
+                            <i class="bi bi-grid-1x2"></i> Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'account_signup' %}" class="btn-hero-primary">
+                            <i class="bi bi-person-plus"></i> Get Started Free
+                        </a>
+                        <a href="{% url 'account_login' %}" class="btn-hero-secondary">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6 hero-visual">
+                <div class="hero-card">
+                    <div class="hero-card-label">
+                        <i class="bi bi-activity me-1"></i> Live Retention Dashboard
+                    </div>
+                    <div class="retention-meter">
+                        <div class="meter-label">
+                            <span>Data Structures — Week 3</span>
+                            <span style="color:#a8d8ff;font-weight:700;">82%</span>
+                        </div>
+                        <div class="meter-bar"><div class="meter-fill" style="width:82%"></div></div>
+                    </div>
+                    <div class="retention-meter">
+                        <div class="meter-label">
+                            <span>Algorithm Design — Week 5</span>
+                            <span style="color:#ffd6a5;font-weight:700;">61%</span>
+                        </div>
+                        <div class="meter-bar"><div class="meter-fill" style="width:61%;background:linear-gradient(90deg,#ffd6a5,#fff);"></div></div>
+                    </div>
+                    <div class="retention-meter" style="margin-bottom:1.25rem;">
+                        <div class="meter-label">
+                            <span>Operating Systems — Week 2</span>
+                            <span style="color:#ffb3b3;font-weight:700;">43%</span>
+                        </div>
+                        <div class="meter-bar"><div class="meter-fill" style="width:43%;background:linear-gradient(90deg,#ffb3b3,#fff);"></div></div>
+                    </div>
+                    <div class="hero-stat-row">
+                        <div class="hero-stat"><div class="num">94%</div><div class="lbl">Retention</div></div>
+                        <div class="hero-stat"><div class="num">3×</div><div class="lbl">Faster</div></div>
+                        <div class="hero-stat"><div class="num">12k+</div><div class="lbl">Learners</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Stats bar ── -->
+<div class="stats-bar">
+    <div class="container">
+        <div class="row g-0 justify-content-center">
+            <div class="col stat-item"><div class="stat-num">12,000+</div><div class="stat-lbl">Active learners</div></div>
+            <div class="col stat-item"><div class="stat-num">94%</div><div class="stat-lbl">Avg. retention rate</div></div>
+            <div class="col stat-item"><div class="stat-num">3×</div><div class="stat-lbl">Faster mastery</div></div>
+            <div class="col stat-item"><div class="stat-num">500+</div><div class="stat-lbl">Courses available</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Role cards ── -->
+<section class="roles-section">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-6">
+                <div class="section-eyebrow">Who it's for</div>
+                <h2 class="section-title">Built for every role in learning</h2>
+                <p class="section-desc mx-auto">Whether you're a student trying to retain more or a lecturer tracking class-wide understanding, CPLS has you covered.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card role-card student">
+                    <div class="card-header-band"></div>
+                    <div class="card-body">
+                        <div class="role-icon"><i class="bi bi-mortarboard"></i></div>
+                        <h5>For Students</h5>
+                        <p>Personalised learning paths with smart reminders timed to your individual memory decay curve. Know what to review before it's too late.</p>
+                        <a href="{% url 'account_signup' %}" class="btn-role">Get Started <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card role-card lecturer">
+                    <div class="card-header-band"></div>
+                    <div class="card-body">
+                        <div class="role-icon" style="background:#e0f0ff;"><i class="bi bi-person-video3"></i></div>
+                        <h5>For Lecturers</h5>
+                        <p>Create courses, upload notes, set quizzes, and monitor student retention in real time. Spot struggling students before exam season.</p>
+                        <a href="{% url 'account_signup' %}" class="btn-role">Become a Lecturer <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card role-card features">
+                    <div class="card-header-band"></div>
+                    <div class="card-body">
+                        <div class="role-icon" style="background:#e8eaf0;"><i class="bi bi-stars"></i></div>
+                        <h5>Key Features</h5>
+                        <p>Everything you need to close knowledge gaps and build lasting understanding.</p>
+                        <div class="mb-3">
+                            <span class="feature-pill"><i class="bi bi-graph-up-arrow"></i> Predictive Analytics</span>
+                            <span class="feature-pill"><i class="bi bi-clock-history"></i> Spaced Repetition</span>
+                            <span class="feature-pill"><i class="bi bi-phone"></i> SMS Reminders</span>
+                            <span class="feature-pill"><i class="bi bi-lock"></i> Topic Gating</span>
+                        </div>
+                        <a href="#how" class="btn-role">Learn More <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── How it works ── -->
+<section class="how-section" id="how">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-6">
+                <div class="section-eyebrow">How it works</div>
+                <h2 class="section-title">From enrolment to mastery</h2>
+                <p class="section-desc mx-auto">Four simple steps that put your learning on autopilot.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h6>Enrol in a course</h6>
+                    <p>Browse available courses and enrol. Your personalised learning profile is created automatically.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h6>Study & take quizzes</h6>
+                    <p>Work through course material. Every quiz attempt feeds your retention model with real data.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h6>Get smart reminders</h6>
+                    <p>Our engine predicts when your knowledge will decay and sends SMS or email nudges before it does.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h6>Track your progress</h6>
+                    <p>Watch your retention scores climb on your personal dashboard. Advance topics as you master them.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+    <div class="container text-center position-relative" style="z-index:1;">
+        <h2>Ready to learn smarter?</h2>
+        <p>Join over 12,000 students and lecturers already using CPLS to close knowledge gaps before they become exam failures.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:home' %}" class="btn-cta-white">
+                    <i class="bi bi-grid-1x2"></i> Open Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'account_signup' %}" class="btn-cta-white">
+                    <i class="bi bi-person-plus"></i> Create Free Account
+                </a>
+                <a href="{% url 'account_login' %}" class="btn-cta-outline">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+    <div class="container">
+        <p>© 2026 Cogni-Predictive Learning System. All rights reserved. &nbsp;·&nbsp; <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Terms</a></p>
+    </div>
+</footer>
+
+{% endblock %}

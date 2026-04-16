@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}{{ u.get_full_name }} — Admin — CPLS{% endblock %}
+{% block extra_css %}<style>
+/* ── Layout ── */
+.ap-wrap{display:flex;min-height:calc(100vh - 56px);background:#f0f4f8;}
+.ap-sidebar{width:255px;flex-shrink:0;background:linear-gradient(170deg,#1a1a2e 0%,#0f172a 100%);display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+.ap-main{flex:1;padding:2rem;overflow-x:hidden;max-width:1200px;}
+
+/* ── Sidebar ── */
+.ap-sidebar-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08);}
+.ap-logo{width:46px;height:46px;border-radius:12px;background:rgba(255,165,0,.2);border:1.5px solid rgba(255,165,0,.35);display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#ffa500;margin-bottom:.75rem;}
+.ap-admin-name{font-size:.9rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ap-role-pill{display:inline-block;margin-top:.35rem;background:rgba(255,165,0,.2);border:1px solid rgba(255,165,0,.4);border-radius:50px;padding:.15rem .65rem;font-size:.68rem;font-weight:700;color:#ffa500;text-transform:uppercase;letter-spacing:.06em;}
+.ap-nav{padding:1.1rem 0;flex:1;}
+.ap-nav-label{padding:.3rem 1.5rem;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.3);margin-top:.5rem;}
+.ap-nav-link{display:flex;align-items:center;gap:.75rem;padding:.62rem 1.5rem;font-size:.875rem;font-weight:500;color:rgba(255,255,255,.65);text-decoration:none;border-left:3px solid transparent;transition:all .18s;}
+.ap-nav-link:hover,.ap-nav-link.active{background:rgba(255,165,0,.08);color:#fff;border-left-color:#ffa500;}
+.ap-nav-link i{font-size:.95rem;width:18px;text-align:center;}
+.ap-sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.08);}
+.ap-sidebar-footer a{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(255,255,255,.45);text-decoration:none;}
+.ap-sidebar-footer a:hover{color:#fff;}
+
+/* ── Page header ── */
+.ap-page-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;}
+.ap-title{font-size:1.5rem;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;margin:0;}
+.ap-subtitle{font-size:.875rem;color:#6c757d;margin:.15rem 0 0;}
+
+/* ── Buttons ── */
+.ap-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.25rem;border-radius:9px;font-size:.85rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;border:none;}
+.ap-btn-primary{background:#1a1a2e;color:#fff;box-shadow:0 3px 10px rgba(26,26,46,.2);}
+.ap-btn-primary:hover{background:#0d0d1a;color:#fff;}
+.ap-btn-outline{background:#fff;color:#1a1a2e;border:1.5px solid #dee2e6;}
+.ap-btn-outline:hover{border-color:#1a1a2e;}
+.ap-btn-danger{background:#dc3545;color:#fff;}
+.ap-btn-danger:hover{background:#bb2d3b;color:#fff;}
+.ap-btn-success{background:#198754;color:#fff;}
+.ap-btn-success:hover{background:#146c43;color:#fff;}
+
+/* ── Stats ── */
+.ap-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.5rem;}
+.ap-stat{background:#fff;border-radius:14px;padding:1.2rem 1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:1rem;border-left:4px solid transparent;}
+.ap-stat-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.ap-stat-val{font-size:1.65rem;font-weight:800;color:#1a1a2e;line-height:1;}
+.ap-stat-lbl{font-size:.7rem;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-top:.2rem;}
+.si-navy{border-left-color:#1a1a2e;} .si-navy .ap-stat-icon{background:#eef0f8;color:#1a1a2e;}
+.si-blue{border-left-color:#0d6efd;} .si-blue .ap-stat-icon{background:#e7f0ff;color:#0d6efd;}
+.si-green{border-left-color:#198754;} .si-green .ap-stat-icon{background:#d1f0e0;color:#198754;}
+.si-orange{border-left-color:#fd7e14;} .si-orange .ap-stat-icon{background:#fff3cd;color:#fd7e14;}
+.si-purple{border-left-color:#6f42c1;} .si-purple .ap-stat-icon{background:#ede7ff;color:#6f42c1;}
+.si-teal{border-left-color:#0d9488;} .si-teal .ap-stat-icon{background:#d1f5f2;color:#0d9488;}
+.si-red{border-left-color:#dc3545;} .si-red .ap-stat-icon{background:#f8d7da;color:#dc3545;}
+.si-indigo{border-left-color:#4361ee;} .si-indigo .ap-stat-icon{background:#e0e7ff;color:#4361ee;}
+
+/* ── Cards ── */
+.ap-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.05);overflow:hidden;margin-bottom:1.5rem;}
+.ap-card-head{padding:1rem 1.5rem;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;}
+.ap-card-title{font-size:.92rem;font-weight:800;color:#1a1a2e;}
+.ap-link-sm{font-size:.8rem;font-weight:600;color:#0d6efd;text-decoration:none;}
+.ap-link-sm:hover{text-decoration:underline;}
+.ap-two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+
+/* ── Tables ── */
+.ap-table{width:100%;border-collapse:collapse;}
+.ap-table thead th{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6c757d;padding:.75rem 1.25rem;border-bottom:1.5px solid #e9ecef;text-align:left;background:#fafbfc;}
+.ap-table tbody td{padding:.82rem 1.25rem;font-size:.875rem;color:#1a1a2e;border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+.ap-table tbody tr:last-child td{border-bottom:none;}
+.ap-table tbody tr:hover td{background:#f8faff;}
+.ap-empty{text-align:center;color:#adb5bd;padding:2rem!important;font-style:italic;}
+
+/* ── Toolbar ── */
+.ap-toolbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+.ap-search{display:flex;align-items:center;gap:.5rem;background:#fff;border:1.5px solid #dee2e6;border-radius:10px;padding:.5rem 1rem;min-width:240px;flex:1;max-width:360px;}
+.ap-search input{border:none;outline:none;font-size:.875rem;font-family:'Plus Jakarta Sans',sans-serif;color:#1a1a2e;width:100%;background:transparent;}
+.ap-search i{color:#adb5bd;flex-shrink:0;}
+.ap-filter-tabs{display:flex;gap:.4rem;flex-wrap:wrap;}
+.ap-tab{padding:.4rem .9rem;border-radius:8px;border:1.5px solid #dee2e6;font-size:.78rem;font-weight:600;color:#6c757d;background:#fff;text-decoration:none;transition:all .18s;white-space:nowrap;}
+.ap-tab:hover,.ap-tab.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+.ap-search-btn{padding:.45rem 1rem;border-radius:8px;border:1.5px solid #dee2e6;background:#fff;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;color:#495057;}
+.ap-search-btn:hover{border-color:#1a1a2e;color:#1a1a2e;}
+
+/* ── Badges ── */
+.ap-badge{display:inline-block;padding:.2rem .65rem;border-radius:50px;font-size:.68rem;font-weight:700;white-space:nowrap;}
+.bs{background:#e7f0ff;color:#0d6efd;}
+.bl{background:#d1f0e0;color:#0a5c35;}
+.ba{background:#fff3cd;color:#c85a00;}
+.b-active{background:#d1f0e0;color:#0a5c35;}
+.b-inactive{background:#f8d7da;color:#842029;}
+
+/* ── Avatar ── */
+.ap-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:#fff;flex-shrink:0;}
+.ap-avatar.sm{width:32px;height:32px;border-radius:8px;font-size:.7rem;}
+
+/* ── Status dot ── */
+.ap-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:.35rem;vertical-align:middle;}
+.ap-dot.active{background:#198754;}
+.ap-dot.inactive{background:#dc3545;}
+
+/* ── Action buttons ── */
+.ap-actions{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;}
+.ap-act{display:inline-flex;align-items:center;gap:.2rem;padding:.28rem .7rem;border-radius:7px;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .18s;border:1.5px solid #dee2e6;background:#fff;color:#495057;text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.ap-act:hover{border-color:#1a1a2e;color:#1a1a2e;}
+.ap-act.danger{border-color:#f1aeb5;color:#842029;}
+.ap-act.danger:hover{background:#f8d7da;border-color:#dc3545;}
+.ap-act.success{border-color:#a3cfbb;color:#0a5c35;}
+.ap-act.success:hover{background:#d1f0e0;border-color:#198754;}
+
+/* ── Role select ── */
+.ap-role-sel{border:1.5px solid #dee2e6;border-radius:7px;padding:.28rem .55rem;font-size:.73rem;font-family:'Plus Jakarta Sans',sans-serif;color:#1a1a2e;background:#fff;cursor:pointer;}
+.ap-role-sel:focus{outline:none;border-color:#1a1a2e;}
+
+/* ── Alerts ── */
+.ap-alert{border-radius:10px;margin-bottom:1rem;padding:.8rem 1.1rem;font-size:.875rem;}
+
+/* ── Detail page ── */
+.ap-detail-grid{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;}
+.ap-profile-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.05);padding:1.75rem;text-align:center;}
+.ap-profile-avatar{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;color:#fff;margin:0 auto 1rem;}
+.ap-profile-name{font-size:1.1rem;font-weight:800;color:#1a1a2e;}
+.ap-profile-email{font-size:.8rem;color:#6c757d;margin:.2rem 0 1rem;}
+.ap-profile-meta{border-top:1px solid #f0f0f0;padding-top:1rem;margin-top:1rem;}
+.ap-meta-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.5rem;}
+.ap-meta-label{color:#6c757d;font-weight:500;}
+.ap-meta-val{font-weight:700;color:#1a1a2e;}
+
+@media(max-width:1100px){.ap-stats-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.ap-two-col{grid-template-columns:1fr;}.ap-detail-grid{grid-template-columns:1fr;}}
+@media(max-width:768px){.ap-sidebar{display:none;}}
+
+</style>{% endblock %}
+{% block content %}
+<div class="ap-wrap">
+  {% include "admin_panel/_sidebar.html" %}
+  <main class="ap-main">
+    <div class="ap-page-head">
+      <div>
+        <h1 class="ap-title">User Detail</h1>
+        <p class="ap-subtitle">Full profile and activity for this user.</p>
+      </div>
+      <a href="{% url 'admin_panel:users' %}" class="ap-btn ap-btn-outline"><i class="bi bi-arrow-left"></i> Back to Users</a>
+    </div>
+
+    {% if messages %}{% for message in messages %}
+    <div class="alert alert-{{ message.tags }} ap-alert alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}{% endif %}
+
+    <div class="ap-detail-grid">
+      <!-- Profile card -->
+      <div>
+        <div class="ap-profile-card">
+          <div class="ap-profile-avatar" style="overflow:hidden;flex-shrink:0;">{% if u.profile_picture %}<img src="{{ u.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">{% else %}{{ u.first_name|first|upper }}{{ u.last_name|first|upper }}{% endif %}</div>
+          <div class="ap-profile-name">{{ u.get_full_name|default:"—" }}</div>
+          <div class="ap-profile-email">{{ u.email }}</div>
+          <span class="ap-badge {% if u.is_superuser %}ba{% elif u.role == 'LECTURER' %}bl{% else %}bs{% endif %}">
+            {% if u.is_superuser %}Admin{% else %}{{ u.role|title }}{% endif %}
+          </span>
+          &nbsp;
+          <span class="ap-badge {% if u.is_active %}b-active{% else %}b-inactive{% endif %}">
+            {% if u.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+
+          <div class="ap-profile-meta">
+            <div class="ap-meta-row"><span class="ap-meta-label">Joined</span><span class="ap-meta-val">{{ u.date_joined|date:"j M Y" }}</span></div>
+            <div class="ap-meta-row"><span class="ap-meta-label">Last Login</span><span class="ap-meta-val">{{ u.last_login|date:"j M Y"|default:"Never" }}</span></div>
+            <div class="ap-meta-row"><span class="ap-meta-label">Enrollments</span><span class="ap-meta-val">{{ enrollments.count }}</span></div>
+            <div class="ap-meta-row"><span class="ap-meta-label">Quiz Attempts</span><span class="ap-meta-val">{{ quiz_attempts.count }}</span></div>
+            <div class="ap-meta-row"><span class="ap-meta-label">Exam Attempts</span><span class="ap-meta-val">{{ exam_attempts.count }}</span></div>
+            {% if u.role == 'STUDENT' %}
+            <div class="ap-meta-row"><span class="ap-meta-label">Avg Retention</span><span class="ap-meta-val">{{ avg_retention }}%</span></div>
+            {% endif %}
+          </div>
+
+          {% if not u.is_superuser %}
+          <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.5rem;">
+            <form method="POST" action="{% url 'admin_panel:user_toggle' u.pk %}">{% csrf_token %}
+              <button type="submit" class="ap-btn {% if u.is_active %}ap-btn-danger{% else %}ap-btn-success{% endif %}" style="width:100%;">
+                {% if u.is_active %}<i class="bi bi-person-dash"></i> Deactivate Account{% else %}<i class="bi bi-person-check"></i> Activate Account{% endif %}
+              </button>
+            </form>
+            <form method="POST" action="{% url 'admin_panel:user_role' u.pk %}">{% csrf_token %}
+              <select name="role" class="ap-role-sel" style="width:100%;padding:.5rem .75rem;font-size:.82rem;" onchange="this.form.submit()">
+                <option value="STUDENT" {% if u.role == 'STUDENT' %}selected{% endif %}>Change to Student</option>
+                <option value="LECTURER" {% if u.role == 'LECTURER' %}selected{% endif %}>Change to Lecturer</option>
+              </select>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if enrollments %}
+        <div class="ap-card" style="margin-top:1.5rem;">
+          <div class="ap-card-head"><span class="ap-card-title">Enrolled Courses</span></div>
+          <table class="ap-table">
+            <thead><tr><th>Course</th><th>Code</th></tr></thead>
+            <tbody>
+              {% for e in enrollments %}
+              <tr>
+                <td style="font-weight:600;font-size:.85rem;">{{ e.course.title }}</td>
+                <td><span class="ap-badge bs" style="text-transform:uppercase;font-size:.65rem;">{{ e.course.code }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Activity column -->
+      <div>
+        <!-- Quiz attempts -->
+        <div class="ap-card" style="margin-bottom:1.5rem;">
+          <div class="ap-card-head"><span class="ap-card-title">Recent Quiz Attempts</span></div>
+          <table class="ap-table">
+            <thead><tr><th>Quiz</th><th>Course</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for a in quiz_attempts %}
+              <tr>
+                <td style="font-weight:600;font-size:.85rem;">{{ a.quiz.title }}</td>
+                <td style="font-size:.78rem;color:#6c757d;">{{ a.quiz.topic.course.code }}</td>
+                <td style="font-weight:700;">{{ a.percentage|floatformat:0 }}%</td>
+                <td><span class="ap-badge {% if a.passed %}b-active{% else %}b-inactive{% endif %}">{% if a.passed %}Passed{% else %}Failed{% endif %}</span></td>
+                <td style="font-size:.75rem;color:#6c757d;">{{ a.started_at|date:"j M Y" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="5" class="ap-empty">No quiz attempts.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Exam attempts -->
+        <div class="ap-card">
+          <div class="ap-card-head"><span class="ap-card-title">Recent Exam Attempts</span></div>
+          <table class="ap-table">
+            <thead><tr><th>Course</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for a in exam_attempts %}
+              <tr>
+                <td style="font-weight:600;font-size:.85rem;">{{ a.exam.course.title }}</td>
+                <td style="font-weight:700;">{{ a.score|floatformat:0 }}%</td>
+                <td><span class="ap-badge {% if a.passed %}b-active{% else %}b-inactive{% endif %}">{% if a.passed %}Passed{% else %}Failed{% endif %}</span></td>
+                <td style="font-size:.75rem;color:#6c757d;">{{ a.attempted_at|date:"j M Y" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="4" class="ap-empty">No exam attempts.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}
